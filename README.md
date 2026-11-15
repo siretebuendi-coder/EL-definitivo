@@ -1,6 +1,6 @@
 # 💰 El Millón: juego de trampillas
 
-Juego para jugar en grupo, inspirado en *Atrapa un millón*. La **tele** muestra un **QR**. Cada pareja lo escanea con su móvil y arrastra con el dedo sus fajos de **50.000 €**.
+Juego para jugar en grupo, inspirado en *Atrapa un millón*. La **tele** muestra un **QR**. Cada pareja lo escanea con su móvil y arrastra con el dedo sus fajos de **25.000 €**.
 
 ## Archivos (todos sueltos, sin carpetas)
 
@@ -53,10 +53,10 @@ Si más adelante cambias algo en GitHub, Vercel lo vuelve a publicar solo.
 1. En la tele, abre la web → **📺 Pantalla principal**. Sale un **QR** y un código.
 2. Cada pareja **escanea el QR** con el móvil, escribe su nombre y pulsa **Entrar** (máximo 3 parejas).
 3. En la tele, pulsa **Empezar partida**.
-4. Cuando le toca, la pareja elige tema y **arrastra los fajos** a las respuestas. Los botones *1 / 2 / 5 / Todos* sirven para mover varios fajos de golpe. Después pulsa **Confirmar**.
+4. Cuando le toca, la pareja elige tema y **arrastra los fajos** a las respuestas. Los botones *1 / 2 / 4 / 10 / Todos* sirven para mover varios fajos de golpe. Después pulsa **Confirmar**.
 5. Se abren las trampillas incorrectas, el dinero cae, y pasa el turno a la siguiente pareja.
 
-**Reglas:** cada pareja empieza con 1.000.000 € (20 fajos). Hay 8 preguntas: las 4 primeras con 4 respuestas, de la 5 a la 7 con 3, y la 8ª con 2 (todo o nada). Hay 60 segundos por pregunta, y siempre hay que dejar al menos una trampilla vacía. El dinero que no se coloca, se pierde.
+**Reglas:** cada pareja empieza con 1.000.000 € (40 fajos de 25.000 €). Hay 8 preguntas: las 4 primeras con 4 respuestas, de la 5 a la 7 con 3, y la 8ª con 2 (todo o nada). Hay 60 segundos por pregunta, y siempre hay que dejar al menos una trampilla vacía. El dinero que no se coloca, se pierde.
 
 ¿Sin móviles? En la portada está **«jugad todos en un solo dispositivo»**.
 
