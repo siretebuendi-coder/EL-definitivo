@@ -13,7 +13,7 @@ const LV = [4,4,4,4,3,3,3,2]; // respuestas por pregunta (formato del programa)
 const GS = window.GAME_SETTINGS || {};
 const TQ = GS.segundosPregunta || 60;
 const TC = GS.segundosTema || 15;
-const MAXT = 3;               // máximo de parejas
+const MAXT = 6;               // máximo de parejas
 const L = "ABCD";
 
 /* ================= UTILIDADES ================= */
@@ -64,7 +64,7 @@ let G=null, tmr=null, revT=null, hb=null;
 let teamPres=[];              // parejas conectadas (presence)
 const teamMsg={};             // último mensaje de cada pareja
 function newGame(mode){
-  G={mode,code:mode==="online"?genCode():"",teams:[],ph:"lobby",qn:0,ti:0,seq:0,cats:[],q:null,ok:-1,alloc:[],left:0,lock:false,res:null,used:loadUsed(),lobby:[],onl:new Set(),nLocal:2,localNames:["Pareja 1","Pareja 2","Pareja 3"]};
+  G={mode,code:mode==="online"?genCode():"",teams:[],ph:"lobby",qn:0,ti:0,seq:0,cats:[],q:null,ok:-1,alloc:[],left:0,lock:false,res:null,used:loadUsed(),lobby:[],onl:new Set(),nLocal:2,localNames:Array.from({length:MAXT},(_,i)=>"Pareja "+(i+1))};
 }
 function pub(){
   return {ph:G.ph,code:G.code,qn:G.qn,seq:G.seq,turn:(G.teams[G.ti]&&G.teams[G.ti].id)||null,cats:G.cats,
@@ -120,13 +120,22 @@ function onHostPeers(){
   render();
 }
 /* Preguntas ya jugadas: se recuerdan en este dispositivo para no repetir entre partidas */
-function loadUsed(){try{return new Set(JSON.parse(localStorage.getItem("millon_usadas")||"[]"));}catch(e){return new Set();}}
+function loadUsed(){
+  let u=new Set(); try{u=new Set(JSON.parse(localStorage.getItem("millon_usadas")||"[]"));}catch(e){}
+  // La primera vez con el banco ampliado, las preguntas antiguas cuentan como ya jugadas: salen antes las nuevas
+  let v="2"; try{v=localStorage.getItem("millon_banco");}catch(e){}
+  if(v!=="2"){BANK.slice(0,OLD_COUNT).forEach(b=>u.add(b.q));try{localStorage.setItem("millon_banco","2");localStorage.setItem("millon_usadas",JSON.stringify([...u]));}catch(e){}}
+  return u;
+}
 function saveUsed(){try{localStorage.setItem("millon_usadas",JSON.stringify([...G.used]));}catch(e){}}
 function avail(n){const r=[];BANK.forEach((b,i)=>{if(b.o.length===n&&!G.used.has(b.q))r.push(i);});return r;}
 function pickCats(){
   const n=LV[G.qn];
   if(!avail(n).length) {BANK.forEach(b=>{if(b.o.length===n)G.used.delete(b.q);});saveUsed();}
-  return shuffle([...new Set(avail(n).map(i=>BANK[i].c))]).slice(0,2);
+  const all=avail(n), cats=shuffle([...new Set(all.map(i=>BANK[i].c))]);
+  // mientras queden preguntas reales del programa, uno de los dos temas tiene alguna
+  const rc=cats.find(c=>all.some(i=>BANK[i].real&&BANK[i].c===c));
+  return shuffle((rc?[rc,...cats.filter(c=>c!==rc)]:cats).slice(0,2));
 }
 function startTimer(sec,done){
   stopTimer(); const end=Date.now()+sec*1000; G.left=sec;
@@ -153,6 +162,7 @@ function chooseCat(i){
   if(G.ph!=="cat")return;
   const n=LV[G.qn], c=G.cats[i]!==undefined?G.cats[i]:G.cats[0];
   let pool=avail(n).filter(j=>BANK[j].c===c); if(!pool.length)pool=avail(n);
+  const real=pool.filter(j=>BANK[j].real); if(real.length)pool=real;   // da prioridad a las del programa
   const j=pool[Math.floor(Math.random()*pool.length)]; G.used.add(BANK[j].q); saveUsed();
   const b=BANK[j]; const idx=shuffle([...b.o.keys()]);
   G.q={q:b.q,c:b.c,real:b.real,o:idx.map(k=>b.o[k])}; G.ok=idx.indexOf(0);
@@ -321,7 +331,7 @@ function landing(){
   const note=can?"":'<div class="note">⚠️ Falta configurar Supabase en <b>config.js</b> para conectar los móviles. Mientras tanto podéis jugar en un solo dispositivo.</div>';
   return `<div class="landing">
    <div class="brand huge">EL MILLÓN</div>
-   <div class="sub">Juego de trampillas para 1 a 3 parejas · inspirado en <i>Atrapa un millón</i></div>
+   <div class="sub">Juego de trampillas para 1 a ${MAXT} parejas · inspirado en <i>Atrapa un millón</i></div>
    <div class="roles">
      <button class="role" data-act="tv" ${can?"":"disabled"}>📺<b>Pantalla principal</b><span>Ábrelo en la tele o el portátil</span></button>
      <button class="role" data-act="phone" ${can?"":"disabled"}>📱<b>Soy una pareja</b><span>O escanea el QR de la tele</span></button>
@@ -344,13 +354,13 @@ function hostLobby(){
      <div class="qrbox"><div class="qr">${qrSVG(url)}</div>
        <div class="qrside"><b>📱 Escanead el QR</b> con el móvil de cada pareja y poned vuestro nombre.<br>¿Sin cámara? Entrad en la web, pulsad «Soy una pareja» y usad el código:
        <div class="code">${G.code}</div><div class="url">${esc(url)}</div></div></div>
-     <div class="lob-teams">${[0,1,2].map(i=>G.lobby[i]?`<div class="lt on">📱 ${esc(G.lobby[i].name)}</div>`:`<div class="lt">Esperando pareja ${i+1}…</div>`).join("")}</div>
+     <div class="lob-teams">${[...Array(MAXT).keys()].map(i=>G.lobby[i]?`<div class="lt on">📱 ${esc(G.lobby[i].name)}</div>`:`<div class="lt">Esperando pareja ${i+1}…</div>`).join("")}</div>
      <button class="big" data-act="start" ${G.lobby.length?"":"disabled"}>Empezar partida</button>
      <p class="hint">Hasta ${MAXT} parejas. Las que entren primero juegan.</p></div>`;
   }
   return `<div class="lobby"><div class="brand big">EL MILLÓN</div>
     <p style="font-size:18px">Modo un solo dispositivo: cada pareja juega en su turno arrastrando los fajos en esta pantalla.</p>
-    <div class="chips">Parejas: ${[1,2,3].map(n=>`<button class="chip ${G.nLocal===n?"on":""}" data-act="nteams" data-v="${n}">${n}</button>`).join("")}</div>
+    <div class="chips">Parejas: ${Array.from({length:MAXT},(_,i)=>i+1).map(n=>`<button class="chip ${G.nLocal===n?"on":""}" data-act="nteams" data-v="${n}">${n}</button>`).join("")}</div>
     <div class="lob-teams">${G.localNames.slice(0,G.nLocal).map((n,i)=>`<div class="lt on"><input data-in="tn${i}" maxlength="22" value="${esc(n)}"></div>`).join("")}</div>
     <button class="big" data-act="start">Empezar partida</button>
     <button class="link" data-act="home">← Volver</button></div>`;

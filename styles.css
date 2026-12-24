@@ -144,3 +144,8 @@ input{font:inherit}
 .qrside{text-align:left;max-width:360px;font-size:18px}
 .qrside .code{font-size:clamp(50px,8vw,96px);margin:8px 0}
 .url{font-size:13px;color:var(--mut);word-break:break-all}
+
+/* hasta 6 parejas */
+.lob-teams{max-width:760px}
+@media (min-width:900px){.score{flex-wrap:nowrap}.score .tm{min-width:0}.score .tn{white-space:nowrap;overflow:hidden}}
+.brand.big{background:none;box-shadow:none;padding:0;margin:0 auto 14px;color:var(--gold);font-weight:400;width:auto}
