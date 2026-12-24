@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>El Millón · Juego de trampillas</title>
+<meta name="theme-color" content="#060a1c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060a1c;--bg2:#0d1745;--panel:#111d52;--line:#2c43a3;--gold:#f7c948;--gold2:#e0a526;--txt:#eef2ff;--mut:#9aa7d6;--red:#ff4d5e;--green:#34d399;--cyan:#3ad4ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:radial-gradient(1200px 700px at 50% -10%,#1b2a7a 0%,var(--bg2) 35%,var(--bg) 75%);color:var(--txt);font-family:Inter,system-ui,sans-serif;overscroll-behavior:none}
+body{min-height:100%;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:disabled{opacity:.4;cursor:not-allowed}
+input{font:inherit}
+.brand{font-family:Anton,Impact,sans-serif;letter-spacing:.04em;color:var(--gold);text-shadow:0 2px 0 #8a5a00,0 0 24px #f7c94855}
+.brand.huge{font-size:clamp(56px,12vw,140px);line-height:.9}
+.brand.big{font-size:clamp(40px,8vw,84px);line-height:.95}
+.sub{color:var(--mut);margin:10px 0 26px;font-size:clamp(14px,2vw,18px)}
+.hint{color:var(--mut);font-size:14px;text-align:center;margin:10px 0}
+.link{color:var(--cyan);text-decoration:underline;padding:10px;font-size:15px}
+.big{display:block;margin:16px auto 0;background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2a1a00;font-weight:800;font-size:18px;padding:14px 28px;border-radius:14px;box-shadow:0 4px 0 #8a5a00}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 #8a5a00}
+.ghostbtn{display:block;margin:12px auto 0;color:var(--mut);border:1px solid var(--line);padding:8px 14px;border-radius:10px;font-size:13px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:#000c;border:1px solid var(--gold);padding:10px 16px;border-radius:12px;font-weight:600;transition:.25s;z-index:50;max-width:90vw;text-align:center;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* landing */
+.landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.roles{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.role{width:250px;background:linear-gradient(180deg,#18267a,#0f1850);border:2px solid var(--line);border-radius:18px;padding:22px 16px;font-size:44px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.role b{font-size:20px}.role span{font-size:13px;color:var(--mut)}
+.role:not(:disabled):hover{border-color:var(--gold)}
+.note{margin-top:14px;color:var(--mut);font-size:14px;max-width:520px}
+.rules{margin-top:22px;max-width:620px;text-align:left;background:#0b1440;border:1px solid var(--line);border-radius:14px;padding:12px 18px}
+.rules summary{cursor:pointer;font-weight:800;color:var(--gold)}
+.rules li{margin:6px 0;color:#d5dcfa;font-size:15px}
+
+/* lobby */
+.lobby{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.code{font-family:Anton,sans-serif;font-size:clamp(70px,14vw,170px);letter-spacing:.15em;color:#fff;background:#0b1440;border:3px dashed var(--gold);border-radius:22px;padding:4px 30px;margin:10px 0 20px}
+.lob-teams{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.lt{min-width:200px;padding:14px 18px;border-radius:14px;border:2px dashed var(--line);color:var(--mut)}
+.lt.on{border:2px solid var(--green);color:#fff;background:#0f2a2a}
+.lt input{width:100%;background:#0b1440;border:1px solid var(--line);color:#fff;border-radius:10px;padding:10px;font-size:17px;text-align:center}
+.chips{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;color:var(--mut);font-size:13px;margin:10px 0}
+.chip{border:1px solid var(--line);padding:7px 12px;border-radius:999px;font-weight:600;color:#cfd8ff;font-size:14px}
+.chip.on{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+
+/* TV board */
+#app.tv{min-height:100vh;display:flex;flex-direction:column;padding:16px 22px 22px}
+.top{display:flex;align-items:center;gap:18px}
+.top .brand{font-size:34px}
+.qn{flex:1;font-weight:800;color:#cfd8ff;font-size:clamp(14px,1.7vw,22px);text-transform:uppercase;letter-spacing:.05em}
+.timer{--p:1;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) calc(var(--p)*360deg),#ffffff18 0);flex:none}
+.timer span{width:60px;height:60px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-family:Anton,sans-serif;font-size:30px}
+.timer.warn{background:conic-gradient(var(--red) calc(var(--p)*360deg),#ffffff18 0)}
+.timer.warn span{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.score{display:flex;gap:10px;margin:12px 0;flex-wrap:wrap}
+.tm{flex:1;min-width:150px;background:#0b1440;border:2px solid var(--line);border-radius:14px;padding:8px 14px}
+.tm.cur{border-color:var(--gold);box-shadow:0 0 20px #f7c94844}
+.tm.out{opacity:.45}
+.tn{font-weight:800;font-size:16px;display:flex;align-items:center;gap:6px}
+.tmm{font-family:Anton,sans-serif;font-size:26px;color:var(--gold)}
+.dot{width:9px;height:9px;border-radius:50%;background:#666;display:inline-block}
+.dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
+.turn{text-align:center;color:#cfd8ff;font-size:clamp(15px,1.8vw,22px);margin:6px 0}
+.turn b{color:var(--gold)}
+.real{color:var(--cyan);font-size:.8em;font-weight:600}
+.question{text-align:center;font-weight:800;font-size:clamp(22px,3.2vw,46px);line-height:1.15;margin:8px auto 16px;max-width:1300px;background:linear-gradient(180deg,#16247a,#0c1650);border:2px solid var(--line);border-radius:18px;padding:16px 22px}
+.question.sm{font-size:19px;padding:12px 14px;margin:8px 0}
+.cats{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.catb{min-width:260px;padding:30px 22px;border-radius:18px;font-family:Anton,sans-serif;font-size:clamp(26px,3.4vw,44px);letter-spacing:.03em;background:linear-gradient(180deg,#1e2f92,#111b5c);border:3px solid var(--line)}
+.catb:hover,.catb.on{border-color:var(--gold);color:var(--gold)}
+.zones{display:grid;gap:14px;flex:1}
+.zones.z4{grid-template-columns:repeat(4,1fr)}.zones.z3{grid-template-columns:repeat(3,1fr)}.zones.z2{grid-template-columns:repeat(2,1fr)}
+.zone{position:relative;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(180deg,#1a2a80,#0d1750);border:3px solid var(--line);border-radius:18px;padding:12px;min-height:34vh;transition:border-color .2s,box-shadow .2s}
+.zone.hover{border-color:var(--gold);box-shadow:0 0 0 4px #f7c94855 inset}
+.zl{display:flex;gap:10px;align-items:flex-start;font-weight:800;font-size:clamp(16px,1.9vw,26px);line-height:1.15}
+.let{flex:none;width:1.6em;height:1.6em;border-radius:8px;background:var(--gold);color:#2a1a00;display:grid;place-items:center;font-family:Anton,sans-serif}
+.stack{flex:1;display:grid;grid-template-columns:repeat(8,1fr);gap:4px;align-content:end;margin-top:10px;min-height:60px;touch-action:none}
+[data-src]{cursor:grab;touch-action:none}
+.za{text-align:center;font-family:Anton,sans-serif;font-size:clamp(22px,2.6vw,38px);color:var(--gold);margin-top:8px}
+.b{display:block;width:100%;aspect-ratio:2.3/1;border-radius:3px;background:linear-gradient(180deg,#ffbf73,#d27a22);box-shadow:0 2px 0 #7a4210,inset 0 0 0 1px #0002;position:relative}
+.b::after{content:"";position:absolute;left:40%;width:20%;top:0;bottom:0;background:#f5efe0;box-shadow:0 0 0 1px #0001}
+.zone.open{border-color:var(--red)}
+.zone.falling .stack,.zone.falling .za{animation:fall 1.6s cubic-bezier(.55,0,1,.6) forwards;animation-delay:var(--d,0ms)}
+.zone.gone .stack,.zone.gone .za{opacity:0}
+@keyframes fall{0%{transform:none}15%{transform:translateY(-6px)}100%{transform:translateY(70vh) rotate(9deg);opacity:0}}
+.hole{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,#000 30%,#000c 60%,#0008);display:grid;place-items:center;font-size:90px;color:var(--red);font-weight:800;animation:fade .5s .6s both;pointer-events:none}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.zone.ok{border-color:var(--green);box-shadow:0 0 40px #34d39988;background:linear-gradient(180deg,#145a46,#0a2f2a)}
+.zone.ok .let{background:var(--green)}
+.result{text-align:center;font-size:clamp(18px,2.4vw,32px);font-weight:800;margin:14px 0 0}
+.result.good{color:var(--green)}.result.bad{color:var(--red)}
+.result b{color:#fff}
+.bankro{text-align:center;margin-top:14px;font-size:20px;color:#cfd8ff}
+.bankro b{color:var(--gold);font-family:Anton,sans-serif;font-size:28px}
+.ctrl{margin-top:14px}
+.bank{display:flex;gap:14px;align-items:center;background:#0b1440;border:2px dashed var(--gold);border-radius:16px;padding:10px 14px}
+.bank.hover{background:#1a2460}
+.bank .bl{flex:none;width:140px;color:var(--mut);font-size:13px}
+.bank .bl b{font-family:Anton,sans-serif;font-size:24px;color:var(--gold)}
+.bank .stack{grid-template-columns:repeat(20,1fr);margin:0;min-height:30px;align-content:center}
+.lock{margin-top:10px}
+.lifting{opacity:.85}
+.ghost{position:fixed;left:0;top:0;z-index:100;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;margin:-40px 0 0 -50px;width:100px}
+.ghost .gb{width:90px;display:grid;gap:3px;filter:drop-shadow(0 8px 10px #000a)}
+.ghost span{background:#000c;color:var(--gold);font-weight:800;padding:3px 8px;border-radius:8px;font-size:14px;white-space:nowrap}
+.end{text-align:center;margin:auto;max-width:800px}
+.end h2{font-family:Anton,sans-serif;font-size:clamp(34px,5vw,64px);color:var(--gold);margin:10px 0}
+.rank{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+.rk{display:flex;justify-content:space-between;align-items:center;background:#0b1440;border:2px solid var(--line);border-radius:14px;padding:12px 18px;font-size:20px;font-weight:800}
+.rk:first-child{border-color:var(--gold)}
+.rk span:last-child{font-family:Anton,sans-serif;color:var(--gold);font-size:26px}
+
+/* phone */
+#app.phone{min-height:100vh}
+.pwrap{max-width:560px;margin:0 auto;padding:12px 12px 24px;min-height:100vh;display:flex;flex-direction:column}
+.pwrap.join{justify-content:center;text-align:center;gap:14px}
+.pwrap.join label{display:flex;flex-direction:column;gap:6px;text-align:left;font-weight:600;color:#cfd8ff}
+.pwrap.join input{background:#0b1440;border:2px solid var(--line);color:#fff;border-radius:12px;padding:14px;font-size:22px;text-transform:none}
+.pwrap.join input.codein{text-transform:uppercase;letter-spacing:.3em;text-align:center;font-family:Anton,sans-serif;font-size:34px}
+.ph-head{display:flex;justify-content:space-between;align-items:center;background:#0b1440;border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:800}
+.ph-head .money{font-family:Anton,sans-serif;font-size:24px;color:var(--gold)}
+.pq-top{display:flex;gap:10px;align-items:center}
+.pq-top .question{flex:1}
+.pq-top .timer{width:58px;height:58px}.pq-top .timer span{width:46px;height:46px;font-size:22px}
+.wait{text-align:center;margin:auto;font-size:19px;line-height:1.5;padding:20px}
+.wait b{color:var(--gold)}
+.phone .cats{flex-direction:column;align-items:stretch}
+.phone .catb{min-width:0;padding:24px}
+.phone .timer{margin:0 auto}
+.zones.vert{grid-template-columns:1fr;gap:8px;flex:none}
+.zones.vert .zone{min-height:0;flex-direction:row;align-items:center;gap:8px;padding:8px 10px;border-radius:14px}
+.zones.vert .zl{flex:0 0 40%;font-size:15px}
+.zones.vert .stack{grid-template-columns:repeat(10,1fr);gap:2px;margin:0;min-height:44px;align-content:center}
+.zones.vert .za{flex:0 0 74px;font-size:17px;margin:0}
+.zones.vert .hole{font-size:40px}
+.zones.vert.mini .zone{padding:6px 8px}
+.zones.vert.mini .stack{min-height:24px}
+.phone .bank{flex-direction:row;padding:8px 10px}
+.phone .bank .bl{width:92px}
+.phone .bank .stack{grid-template-columns:repeat(20,1fr);gap:2px;min-height:30px}
+.phone .big{width:100%}
+.phone .result{font-size:19px}
+
+.qrbox{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0 20px}
+.qr{background:#fff;padding:14px;border-radius:18px;line-height:0}
+.qr svg,.qr img{width:min(34vh,300px);height:auto;display:block}
+.qrside{text-align:left;max-width:360px;font-size:18px}
+.qrside .code{font-size:clamp(50px,8vw,96px);margin:8px 0}
+.url{font-size:13px;color:var(--mut);word-break:break-all}
+
+/* hasta 6 parejas */
+.lob-teams{max-width:760px}
+@media (min-width:900px){.score{flex-wrap:nowrap}.score .tm{min-width:0}.score .tn{white-space:nowrap;overflow:hidden}}
+.brand.big{background:none;box-shadow:none;padding:0;margin:0 auto 14px;color:var(--gold);font-weight:400;width:auto}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<!-- Librerías -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<!-- Juego -->
+<script src="config.js?v=5"></script>
+<script>
+"use strict";
+/* ================= BANCO DE PREGUNTAS =================
+   La primera opción es siempre la correcta (se barajan al jugar).
+   real:true = pregunta que se emitió en el programa. */
+const BANK = [];
+function Q(c,q,o,real){BANK.push({c,q,o,real:!!real});}
+const OLD_COUNT = 0;
+
+/* ================= PREGUNTAS REALES DEL PROGRAMA (★) ================= */
+// ---- 4 respuestas
+Q("Historia","¿Qué estaba haciendo Arquímedes cuando exclamó «¡Eureka!»?",["Bañarse","Gimnasia","Dormir","Comer"],true);
+Q("Curiosidades","¿Qué expresión se usa en el juego de las canicas?",["Tute Retute Matute","Media manga mangotero","Pito Pito Colorito","Piedra, papel o tijera"],true);
+Q("Geografía","¿Cuál de estos ríos debe su nombre a personajes de la mitología griega?",["Amazonas","Nilo","Duero","Ganges"],true);
+Q("Música","¿Qué instrumento da el tono para afinar en una orquesta sinfónica?",["Oboe","Guitarra eléctrica","Violín","Pandereta"],true);
+Q("Cuerpo humano","¿Por qué nos salen manchitas blancas en las uñas?",["Golpes","Falta de calcio","Poca higiene","Hinchas del Madrid"],true);
+Q("Inventos","¿Qué invento tenemos gracias a la NASA?",["Brackets transparentes","Bolígrafo multicolor","Imprenta","Zapatos con cordones"],true);
+Q("Gastronomía","¿Cuál de estos platos tiene la sepia entre sus ingredientes?",["Chocos fritos","Arroz con costra","Patatas bravas","Cuatro cañas"],true);
+// ---- 3 respuestas
+Q("Arte y Letras","¿Qué novela NO está centrada en la construcción de una catedral?",["El juego del Ángel","La catedral del mar","El número de Dios"],true);
+Q("Animales","¿Quién pierde el aguijón cuando pica?",["Abeja","Avispa","Mosquito"],true);
+Q("Historia","¿Qué uso se daba al petróleo en la antigua Mesopotamia?",["Material de construcción","Pintura","Bebida refrescante"],true);
+Q("Gastronomía","¿Qué pudimos tomar antes en España?",["Sopa de sobre","Puré de patatas en copos","Palomitas para microondas"],true);
+Q("Cuerpo humano","¿Por qué el ajo suele producir mal aliento?",["Sus gases llegan a los pulmones","Fermenta en el estómago","Tardamos nueve meses en digerirlo"],true);
+Q("Arte y Letras","¿En qué revista apareció la primera historieta de Mortadelo y Filemón?",["Pulgarcito","TBO","El Jueves"],true);
+Q("Curiosidades","¿Qué porcentaje de las bajas laborales en España se debía a la gripe? (programa de 2012)",["18%","33%","99%"],true);
+Q("Ciencia","¿Qué se utiliza para producir lejía?",["Sal","Azúcar","Impulsos controlables"],true);
+Q("Historia","¿Cuál era el producto de lujo en el Londres del siglo XIV?",["Azúcar","Sal","Remedios Cervantes"],true);
+// ---- 2 respuestas
+Q("Historia","¿Qué era originalmente la Torre de Pisa?",["Campanario","Torre de vigilancia"],true);
+Q("Inventos","¿Qué nació antes, el tenedor o el cuchillo?",["Cuchillo","Tenedor"],true);
+Q("Geografía","¿Qué islas están en Asia?",["Las Maldivas","Las Malvinas"],true);
+Q("Geografía","¿En qué país actual estaba la antigua región de Mesopotamia?",["Iraq","Irán"],true);
+Q("Historia","¿Cuál es una región que gobernó el rey Herodes en la época de Jesús?",["Perea","Fran"],true);
+Q("Historia","¿Cómo llamaron a la Dama de Elche cuando la descubrieron?",["Reina Mora","Señora del Misterio"],true);
+Q("Deportes","¿Qué campeonato mundial pudimos seguir antes?",["Motociclismo","Fórmula 1"],true);
+Q("Lengua","¿Qué es un pachá?",["Un gobernador turco","Un príncipe indio"],true);
+Q("Curiosidades","¿Qué apellido es más común en España?",["Casado","Soltero"],true);
+Q("Lengua","¿Cómo estás si tienes «cara de viernes»?",["Triste","Alegre"],true);
+Q("Animales","¿Qué es más rápido corriendo?",["Un avestruz","Un ser humano"],true);
+Q("Arte y Letras","¿Qué persona lleva por apellido un seudónimo?",["Sandro Botticelli","Sandra Bullock"],true);
+Q("Curiosidades","¿Qué figura es más grande en la señal de peligro cerca de los colegios?",["Niño","Niña"],true);
+Q("Geografía","¿Cuál es un municipio de Castilla-La Mancha?",["Chillón","Amarillo"],true);
+Q("Arte y Letras","¿Quiénes visitaron más el Museo del Prado en 2011?",["Las mujeres","Los hombres"],true);
+Q("Lengua","¿Qué palabra significa un tipo de niebla?",["Meona","Cagona"],true);
+Q("Curiosidades","¿Qué significa la letra H en algunas matrículas especiales?",["Que el vehículo es histórico","Que el vehículo es de Huesca"],true);
+Q("Animales","¿De qué color son las orejas de los osos panda?",["Negras","Blancas"],true);
+Q("Animales","¿Qué animal es un roedor?",["Perrito de la pradera","Ratoncito de gromenauer"],true);
+Q("Ciencia","¿Cómo se llama el grupo de asteroides que orbita cerca de la Tierra?",["Amor","Rencor"],true);
+Q("Historia","¿Con qué nave completó Elcano la primera vuelta al mundo?",["Victoria","Cristina"],true);
+Q("Arte y Letras","¿Qué objeto se exhibió en el Museo Británico de Londres?",["Réplica en oro de Kate Moss","Escultura hecha por Isabel II"],true);
+Q("Ciencia","Diluido en agua, ¿cuál es un buen conductor de la electricidad?",["Sal","Azúcar"],true);
+Q("Historia","¿Cuál fue una operación militar de la Segunda Guerra Mundial?",["Cobra","Anaconda"],true);
+Q("Deportes","¿Qué tenista completó los cuatro grandes torneos siendo más joven?",["Rafa Nadal","Roger Federer"],true);
+Q("Lengua","¿De qué otra manera se llama a un diente de leche?",["Mamón","Chupón"],true);
+Q("Gastronomía","¿Cuál es una variedad de uva?",["Macabeo","Rollo"],true);
+Q("Ciencia","¿Qué les pasa a los astronautas en el espacio?",["Roncan menos","Duermen más"],true);
+
+/* ================= PREGUNTAS NUEVAS AL ESTILO DEL PROGRAMA ================= */
+// ---- 4 respuestas
+Q("Animales","¿Cómo se llama la cría del ciervo?",["Cervatillo","Lebrato","Jabato","Gazapo"]);
+Q("Animales","¿Cómo se llama la cría del conejo?",["Gazapo","Lechón","Potro","Osezno"]);
+Q("Animales","¿Qué animal barrita?",["El elefante","El ciervo","El cuervo","El búho"]);
+Q("Animales","¿Qué animal crotora?",["La cigüeña","La rana","El grillo","El lobo"]);
+Q("Animales","¿De qué se alimenta casi exclusivamente el koala?",["Hojas de eucalipto","Bambú","Insectos","Raíces"]);
+Q("Animales","¿Cuál de estos animales es un marsupial?",["Demonio de Tasmania","Suricata","Mapache","Nutria"]);
+Q("Animales","¿Qué ave puede volar hacia atrás?",["El colibrí","El águila","La gaviota","El búho"]);
+Q("Animales","¿Cómo se llama un conjunto de lobos?",["Manada","Piara","Enjambre","Cardumen"]);
+Q("Animales","¿A qué grupo de animales pertenece el ajolote?",["Anfibios","Peces","Reptiles","Mamíferos"]);
+Q("Animales","¿Qué animal tiene las huellas dactilares muy parecidas a las humanas?",["El koala","El perro","El erizo","El canguro"]);
+Q("Animales","¿Qué forma tienen las heces del wómbat?",["De cubo","De estrella","De anillo","De espiral"]);
+Q("Animales","¿Quién incuba los huevos del caballito de mar?",["El macho","La hembra","Una anémona","Nadie, flotan solos"]);
+Q("Animales","¿De qué color es la piel de un oso polar bajo el pelo?",["Negra","Blanca","Rosa","Gris"]);
+Q("Animales","¿De qué país es originaria la raza de perro chihuahua?",["México","China","Perú","España"]);
+Q("Cuerpo humano","¿Dónde está el músculo esternocleidomastoideo?",["En el cuello","En la pierna","En la espalda","En el brazo"]);
+Q("Cuerpo humano","¿Dónde está el menisco?",["En la rodilla","En el codo","En el oído","En el tobillo"]);
+Q("Cuerpo humano","¿Cuántos pares de costillas tiene normalmente una persona?",["12","10","14","16"]);
+Q("Cuerpo humano","¿Qué órgano filtra la sangre y produce la orina?",["El riñón","El bazo","El páncreas","La vesícula"]);
+Q("Cuerpo humano","¿Qué parte del cuerpo estudia un nefrólogo?",["Los riñones","Los nervios","La nariz","Los huesos"]);
+Q("Cuerpo humano","¿Qué nombre recibe el dedo más pequeño de la mano?",["Meñique","Anular","Índice","Pulgar"]);
+Q("Cuerpo humano","¿Qué es la epistaxis?",["Un sangrado de nariz","Un calambre","Un estornudo","Un orzuelo"]);
+Q("Cuerpo humano","¿Cómo se llama el hueso del talón?",["Calcáneo","Rótula","Radio","Peroné"]);
+Q("Cuerpo humano","¿Qué células transportan el oxígeno en la sangre?",["Los glóbulos rojos","Los glóbulos blancos","Las plaquetas","Las neuronas"]);
+Q("Lengua","¿Cuál de estas palabras viene del árabe?",["Almohada","Ventana","Mesa","Libro"]);
+Q("Lengua","¿Qué es un palíndromo?",["Se lee igual al derecho y al revés","Una palabra sin vocales","Un insulto antiguo","Un verso de ocho sílabas"]);
+Q("Lengua","¿Qué lleva alguien que va «de punta en blanco»?",["Ropa muy elegante","Un pijama","Una armadura oxidada","Ropa manchada"]);
+Q("Lengua","¿Qué significa «procrastinar»?",["Aplazar algo","Comer en exceso","Hablar solo","Madrugar"]);
+Q("Lengua","¿Qué es una «efeméride»?",["Un hecho recordado en su aniversario","Una enfermedad leve","Una flor de un día","Una moneda antigua"]);
+Q("Lengua","¿Qué hace quien «toma las de Villadiego»?",["Se marcha corriendo","Se emborracha","Se enfada","Se queda dormido"]);
+Q("Lengua","¿Cuál es el gentilicio de Huelva?",["Onubense","Huelvense","Ilicitano","Hispalense"]);
+Q("Lengua","¿Cuál es el gentilicio de Elche?",["Ilicitano","Elchano","Alcoyano","Lucentino"]);
+Q("Lengua","¿Cuál es el gentilicio de Badajoz?",["Pacense","Badajero","Emeritense","Abulense"]);
+Q("Lengua","¿De dónde es un «gaditano»?",["De Cádiz","De Guadalajara","De Gandía","De Granada"]);
+Q("Lengua","¿Qué idioma NO procede del latín?",["Euskera","Gallego","Rumano","Catalán"]);
+Q("Lengua","¿Qué significa «ojiplático»?",["Asombrado, con los ojos muy abiertos","Con los ojos azules","Miope","Con sueño"]);
+Q("Inventos","¿Quién inventó la dinamita?",["Alfred Nobel","Thomas Edison","Nikola Tesla","Louis Pasteur"]);
+Q("Inventos","¿Quién patentó el teléfono en 1876?",["Alexander Graham Bell","Thomas Edison","Guillermo Marconi","Samuel Morse"]);
+Q("Inventos","¿Qué inventó el español Juan de la Cierva?",["El autogiro","El submarino","El futbolín","El chupachups"]);
+Q("Inventos","¿En qué país nació la marca LEGO?",["Dinamarca","Suecia","Alemania","Estados Unidos"]);
+Q("Inventos","¿Qué producto se vendió primero como limpiador de papel pintado?",["La plastilina Play-Doh","El chicle","El pegamento de barra","La cera de depilar"]);
+Q("Inventos","¿Qué española inventó en 1949 una enciclopedia mecánica, precursora del libro electrónico?",["Ángela Ruiz Robles","Clara Campoamor","María Moliner","Margarita Salas"]);
+Q("Inventos","¿Qué artista diseñó el logotipo de Chupa Chups?",["Salvador Dalí","Joan Miró","Pablo Picasso","Andy Warhol"]);
+Q("Inventos","¿Qué empresa lanzó el primer iPhone en 2007?",["Apple","Nokia","Samsung","Motorola"]);
+Q("Inventos","¿Qué se inventó al observar los cardos pegados al pelo de un perro?",["El velcro","La cremallera","El imperdible","El cepillo"]);
+Q("Historia","¿Qué rey español era conocido como «el Hechizado»?",["Carlos II","Felipe II","Fernando VII","Carlos III"]);
+Q("Historia","¿Qué mote recibió José Bonaparte en España?",["Pepe Botella","Pepe Gotera","El Gordo","El Breve"]);
+Q("Historia","¿En qué ciudad se firmó en 1812 «La Pepa»?",["Cádiz","Madrid","Sevilla","Zaragoza"]);
+Q("Historia","¿Qué política logró que se aprobara el voto femenino en España en 1931?",["Clara Campoamor","Victoria Kent","Dolores Ibárruri","Emilia Pardo Bazán"]);
+Q("Historia","¿En qué año se hundió el Titanic?",["1912","1905","1920","1898"]);
+Q("Historia","¿Qué volcán sepultó Pompeya?",["Vesubio","Etna","Estrómboli","Teide"]);
+Q("Historia","¿Qué país vendió Alaska a Estados Unidos en 1867?",["Rusia","Canadá","Reino Unido","Francia"]);
+Q("Historia","¿Quién fue la última reina de Francia antes de la Revolución?",["María Antonieta","Catalina de Médici","Juana de Arco","Josefina"]);
+Q("Historia","¿Qué moneda tenía Alemania antes del euro?",["Marco","Franco","Corona","Florín"]);
+Q("Historia","¿Qué moneda tenía Portugal antes del euro?",["Escudo","Peseta","Lira","Dracma"]);
+Q("Historia","¿Cuántas pesetas eran aproximadamente un euro?",["166","106","200","126"]);
+Q("Historia","¿En qué ciudad fue asesinado John F. Kennedy?",["Dallas","Nueva York","Washington","Chicago"]);
+Q("Historia","¿Qué reina egipcia tuvo un hijo con Julio César?",["Cleopatra","Nefertiti","Hatshepsut","Nefertari"]);
+Q("Historia","¿En qué año se celebró la Expo de Sevilla?",["1992","1988","1996","2000"]);
+Q("Historia","¿Qué guerra duró en realidad 116 años?",["La Guerra de los Cien Años","La Guerra de las Rosas","La Guerra de los Treinta Años","La Guerra de Sucesión"]);
+Q("Geografía","¿En qué país está el lago Titicaca junto con Perú?",["Bolivia","Chile","Ecuador","Brasil"]);
+Q("Geografía","¿Cuál es la capital de Marruecos?",["Rabat","Casablanca","Marrakech","Fez"]);
+Q("Geografía","¿Cuál es la capital de Islandia?",["Reikiavik","Oslo","Helsinki","Nuuk"]);
+Q("Geografía","¿Cuál es la capital de Croacia?",["Zagreb","Dubrovnik","Split","Belgrado"]);
+Q("Geografía","¿En qué isla está el parque nacional de Timanfaya?",["Lanzarote","La Palma","Tenerife","El Hierro"]);
+Q("Geografía","¿Cuál es el punto más alto de Mallorca?",["Puig Major","Puig de Massanella","Puig de Randa","Monte Toro"]);
+Q("Geografía","¿En qué ciudad está la Torre de Hércules?",["A Coruña","Cádiz","Vigo","Santander"]);
+Q("Geografía","¿Qué país tiene una hoja de arce en su bandera?",["Canadá","Líbano","Suiza","Estados Unidos"]);
+Q("Geografía","¿Qué bandera nacional NO es rectangular ni cuadrada?",["Nepal","Suiza","Bután","Vaticano"]);
+Q("Geografía","¿Cuál es el único país de Sudamérica cuyo idioma oficial es el neerlandés?",["Surinam","Guyana","Uruguay","Paraguay"]);
+Q("Geografía","¿En qué país está Machu Picchu?",["Perú","Bolivia","México","Colombia"]);
+Q("Geografía","¿En qué ciudad está el Cristo Redentor?",["Río de Janeiro","Brasilia","Lisboa","Buenos Aires"]);
+Q("Geografía","¿Qué comunidad autónoma solo limita con Castilla y León, Navarra, Aragón y País Vasco?",["La Rioja","Cantabria","Asturias","Madrid"]);
+Q("Geografía","¿En qué provincia están las Lagunas de Ruidera, además de Ciudad Real?",["Albacete","Toledo","Cuenca","Jaén"]);
+Q("Geografía","¿Qué ciudad está en dos continentes?",["Estambul","Atenas","El Cairo","Moscú"]);
+Q("Geografía","¿Cuál es la capital de Vietnam?",["Hanói","Ciudad Ho Chi Minh","Bangkok","Phnom Penh"]);
+Q("Ciencia","¿Qué estudia un ornitólogo?",["Las aves","Los insectos","Los oídos","Los fósiles"]);
+Q("Ciencia","¿Qué estudia un entomólogo?",["Los insectos","Los volcanes","Las palabras","Las estrellas"]);
+Q("Ciencia","¿Qué mide un anemómetro?",["El viento","La lluvia","La presión","La anemia"]);
+Q("Ciencia","¿Con qué escala se mide la dureza de los minerales?",["Mohs","Richter","Beaufort","Scoville"]);
+Q("Ciencia","¿Qué mide la escala Scoville?",["El picante","Los terremotos","El ruido","El alcohol"]);
+Q("Ciencia","¿Cuál es el símbolo químico del hierro?",["Fe","Hi","Ir","Hr"]);
+Q("Ciencia","¿Cuál es el símbolo químico de la plata?",["Ag","Pl","Pt","Au"]);
+Q("Ciencia","¿De qué está hecho un diamante?",["Carbono","Silicio","Cuarzo","Calcio"]);
+Q("Ciencia","¿Qué gas hace flotar los globos de feria?",["Helio","Oxígeno","Nitrógeno","Butano"]);
+Q("Ciencia","¿Cuál es el planeta con los anillos más visibles?",["Saturno","Marte","Neptuno","Júpiter"]);
+Q("Ciencia","¿Cuánto tarda aproximadamente la luz del Sol en llegar a la Tierra?",["8 minutos","8 segundos","8 horas","1 día"]);
+Q("Ciencia","¿Qué capa de la atmósfera nos protege de los rayos ultravioleta?",["La de ozono","La de helio","La de argón","La de vapor"]);
+Q("Ciencia","¿Qué tipo de animal era el tiranosaurio?",["Un dinosaurio carnívoro","Un dinosaurio herbívoro","Un pez gigante","Un mamífero"]);
+Q("Ciencia","¿Cómo se llama el paso directo de sólido a gas?",["Sublimación","Fusión","Condensación","Ebullición"]);
+Q("Ciencia","¿Qué fue Laika, el primer ser vivo en orbitar la Tierra?",["Una perra","Una mona","Una gata","Una ratona"]);
+Q("Deportes","¿Cuántos puntos vale un ensayo en rugby XV?",["5","3","7","6"]);
+Q("Deportes","¿De qué color es el maillot del líder del Tour de Francia?",["Amarillo","Rojo","Rosa","Verde"]);
+Q("Deportes","¿De qué color es actualmente el maillot del líder de la Vuelta a España?",["Rojo","Amarillo","Rosa","Azul"]);
+Q("Deportes","¿Cuántos Tours de Francia seguidos ganó Miguel Induráin?",["5","4","6","3"]);
+Q("Deportes","¿Quién marcó el gol de España en la final del Mundial de 2010?",["Andrés Iniesta","David Villa","Fernando Torres","Xavi Hernández"]);
+Q("Deportes","¿En qué deporte se compite en la Copa Davis?",["Tenis","Golf","Vela","Hípica"]);
+Q("Deportes","¿Cómo se llama en tenis el resultado de 40 iguales en inglés?",["Deuce","Love","Ace","Let"]);
+Q("Deportes","¿Cuántos bolos hay que tirar para hacer un pleno (strike)?",["10","9","12","8"]);
+Q("Deportes","¿De qué país es originario el judo?",["Japón","China","Corea","Tailandia"]);
+Q("Deportes","¿Qué atleta tiene el récord mundial de 100 metros lisos con 9,58 segundos?",["Usain Bolt","Carl Lewis","Tyson Gay","Yohan Blake"]);
+Q("Deportes","¿Cuánto mide de largo una piscina olímpica?",["50 metros","25 metros","100 metros","75 metros"]);
+Q("Deportes","¿En qué ciudad se inventó el pádel?",["Acapulco","Buenos Aires","Marbella","Madrid"]);
+Q("Deportes","¿Qué española ganó el oro olímpico en salto de altura en Río 2016?",["Ruth Beitia","Mireia Belmonte","Ana Peleteiro","Lydia Valentín"]);
+Q("Cine y TV","¿Quién protagonizó «Pretty Woman» junto a Richard Gere?",["Julia Roberts","Meg Ryan","Demi Moore","Sandra Bullock"]);
+Q("Cine y TV","¿Qué concurso popularizó la frase «¡A jugar!» con Joaquín Prat?",["El precio justo","Un, dos, tres","Saber y ganar","El tiempo es oro"]);
+Q("Cine y TV","¿Qué mascota tenía el concurso «Un, dos, tres»?",["La calabaza Ruperta","El pulpo Paul","La vaca Paca","El oso Yogui"]);
+Q("Cine y TV","¿En qué bar se reúnen los protagonistas de «Friends»?",["Central Perk","Moe's","Cheers","MacLaren's"]);
+Q("Cine y TV","¿Qué actriz española ganó un Óscar por «Vicky Cristina Barcelona»?",["Penélope Cruz","Maribel Verdú","Carmen Maura","Paz Vega"]);
+Q("Cine y TV","¿Por qué película ganó Javier Bardem el Óscar?",["No es país para viejos","Mar adentro","Skyfall","Biutiful"]);
+Q("Cine y TV","¿Quién dirigió «Psicosis»?",["Alfred Hitchcock","Stanley Kubrick","Orson Welles","Billy Wilder"]);
+Q("Cine y TV","¿En qué dirección viven los vecinos de «Aquí no hay quien viva»?",["Desengaño 21","Mirador de Montepinar","Calle Melancolía","13, Rue del Percebe"]);
+Q("Cine y TV","¿Qué pez busca su padre en una película de Pixar?",["Nemo","Dory","Flipper","Willy"]);
+Q("Cine y TV","¿En qué país transcurre la película «Coco»?",["México","España","Cuba","Colombia"]);
+Q("Cine y TV","¿En qué desierto español se rodaron muchos wésterns?",["Tabernas","Monegros","Bardenas Reales","Gorafe"]);
+Q("Cine y TV","¿Qué profesión tiene Indiana Jones?",["Arqueólogo","Médico","Piloto","Policía"]);
+Q("Música","¿Qué cantante era conocido como «el Rey del Rock»?",["Elvis Presley","Chuck Berry","Michael Jackson","Buddy Holly"]);
+Q("Música","¿Con qué canción ganó Massiel Eurovisión en 1968?",["La, la, la","Eres tú","Vivo cantando","Gwendolyne"]);
+Q("Música","¿De qué grupo era vocalista Ana Torroja?",["Mecano","La Oreja de Van Gogh","Presuntos Implicados","Olé Olé"]);
+Q("Música","¿De dónde es el grupo La Oreja de Van Gogh?",["San Sebastián","Bilbao","Barcelona","Zaragoza"]);
+Q("Música","¿Cuántas líneas tiene un pentagrama?",["5","4","6","7"]);
+Q("Música","¿A qué familia pertenece el saxofón?",["Viento madera","Viento metal","Cuerda","Percusión"]);
+Q("Música","¿Quién compuso la ópera «Carmen»?",["Georges Bizet","Giuseppe Verdi","Manuel de Falla","Giacomo Puccini"]);
+Q("Música","¿Qué cantante lanzó el disco «Thriller»?",["Michael Jackson","Prince","Stevie Wonder","Lionel Richie"]);
+Q("Música","¿De qué país es el instrumento de la balalaica?",["Rusia","Grecia","India","Escocia"]);
+Q("Arte y Letras","¿Qué pintor se cortó parte de una oreja?",["Van Gogh","Dalí","Picasso","Gauguin"]);
+Q("Arte y Letras","¿Quién escribió «El Lazarillo de Tormes»?",["Es anónimo","Cervantes","Quevedo","Lope de Vega"]);
+Q("Arte y Letras","¿Quién creó a Sherlock Holmes?",["Arthur Conan Doyle","Agatha Christie","Edgar Allan Poe","Ian Fleming"]);
+Q("Arte y Letras","¿En qué ciudad nació Pablo Picasso?",["Málaga","Barcelona","París","Madrid"]);
+Q("Arte y Letras","¿Quién esculpió el «David» que está en Florencia, en la Galería de la Academia?",["Miguel Ángel","Donatello","Bernini","Rodin"]);
+Q("Arte y Letras","¿Quién escribió «La vida es sueño»?",["Calderón de la Barca","Lope de Vega","Tirso de Molina","Góngora"]);
+Q("Arte y Letras","¿Qué autora escribió «Asesinato en el Orient Express»?",["Agatha Christie","Mary Shelley","Virginia Woolf","Patricia Highsmith"]);
+Q("Arte y Letras","¿Cómo se llama la aldeana en la que se inspira Dulcinea del Toboso?",["Aldonza Lorenzo","Teresa Panza","Maritornes","Marcela"]);
+Q("Arte y Letras","¿En qué ciudad está el Museo del Louvre?",["París","Londres","Roma","Bruselas"]);
+Q("Gastronomía","¿De qué pez es el caviar tradicional?",["Esturión","Salmón","Trucha","Atún"]);
+Q("Gastronomía","¿De qué país es originario el queso feta?",["Grecia","Italia","Bulgaria","Turquía"]);
+Q("Gastronomía","¿Qué especia se obtiene de los estigmas de una flor?",["Azafrán","Pimentón","Canela","Comino"]);
+Q("Gastronomía","¿De dónde es típica la ensaimada?",["Mallorca","Tenerife","Zaragoza","Vigo"]);
+Q("Gastronomía","¿Con qué se hace tradicionalmente la sobrasada?",["Cerdo y pimentón","Ternera y ajo","Pollo y curry","Pescado y tomate"]);
+Q("Gastronomía","¿Cuál es el ingrediente principal del salmorejo, además del pan y el aceite?",["Tomate","Pepino","Almendra","Pimiento"]);
+Q("Gastronomía","¿De qué fruta se hace la sidra?",["Manzana","Pera","Uva","Melocotón"]);
+Q("Gastronomía","¿De qué planta se obtiene el tequila?",["Agave","Maíz","Caña de azúcar","Cactus nopal"]);
+Q("Gastronomía","¿Qué cereal lleva el sushi?",["Arroz","Trigo","Avena","Mijo"]);
+Q("Gastronomía","¿Qué es el wasabi?",["Una planta picante","Un alga","Un pescado","Un arroz"]);
+Q("Gastronomía","¿De qué provincia es típico el cachopo?",["Asturias","Sevilla","Teruel","Murcia"]);
+Q("Curiosidades","¿Cuántas cartas tiene una baraja francesa sin comodines?",["52","48","54","40"]);
+Q("Curiosidades","¿Cuánto suman las caras opuestas de un dado?",["7","6","8","9"]);
+Q("Curiosidades","¿Cuántas casillas tiene un tablero de ajedrez?",["64","81","100","48"]);
+Q("Curiosidades","¿Cuántas fichas tiene un dominó clásico?",["28","24","32","36"]);
+Q("Curiosidades","¿Qué se celebra el 14 de julio en Francia?",["La toma de la Bastilla","El fin de la guerra","El nacimiento de Napoleón","El Día del Vino"]);
+Q("Curiosidades","¿Cuántos años se cumplen en las bodas de plata?",["25","50","10","30"]);
+Q("Curiosidades","¿Cuántos años se cumplen en las bodas de oro?",["50","25","60","75"]);
+Q("Curiosidades","¿Cuál es la letra del DNI que NO existe?",["Ñ","T","R","W"]);
+Q("Curiosidades","¿Qué color sale al mezclar pintura azul y amarilla?",["Verde","Morado","Naranja","Marrón"]);
+Q("Curiosidades","¿Qué día se celebra la Tomatina de Buñol?",["El último miércoles de agosto","El primer domingo de julio","El 15 de agosto","El 1 de septiembre"]);
+Q("Curiosidades","¿Qué regalan por tradición en Cataluña el día de Sant Jordi?",["Rosas y libros","Dulces y juguetes","Vino y queso","Velas y flores secas"]);
+Q("Curiosidades","¿Cuántas uvas se comen en Nochevieja en España?",["12","10","24","6"]);
+Q("Curiosidades","¿Qué prefijo telefónico internacional tiene España?",["+34","+33","+39","+351"]);
+Q("Curiosidades","¿Qué signo del zodiaco va después de Aries?",["Tauro","Géminis","Piscis","Cáncer"]);
+// ---- 3 respuestas
+Q("Animales","¿Cuál de estos animales NO es un felino?",["Hiena","Puma","Ocelote"]);
+Q("Animales","¿En cuántas cavidades se divide el estómago de una vaca?",["4","2","6"]);
+Q("Animales","¿Qué animal duerme de media menos horas al día?",["La jirafa","El gato","El perezoso"]);
+Q("Animales","¿Cuál de estos animales tiene la gestación más larga?",["El elefante","El caballo","La ballena azul"]);
+Q("Animales","¿Dónde tienen los grillos los oídos?",["En las patas","En las antenas","En las alas"]);
+Q("Animales","¿Con qué parte del cuerpo saborean las mariposas?",["Las patas","Las alas","El abdomen"]);
+Q("Animales","¿Qué mosquito pica a las personas?",["Solo la hembra","Solo el macho","Los dos"]);
+Q("Animales","¿Dónde viven los pingüinos emperador?",["En la Antártida","En el Ártico","En Groenlandia"]);
+Q("Animales","¿Qué animal es una orca?",["Un delfín","Un tiburón","Una foca"]);
+Q("Animales","¿Cuál es el ave más grande del mundo?",["El avestruz","El cóndor","El albatros"]);
+Q("Animales","¿Qué animal es el cruce de burro y yegua?",["Mula","Poni","Cebra"]);
+Q("Animales","¿De qué color es la lengua del chow chow?",["Azul oscuro","Rosa","Verde"]);
+Q("Cuerpo humano","¿Cuál es la articulación más grande del cuerpo?",["La rodilla","El hombro","El codo"]);
+Q("Cuerpo humano","¿Qué parte del cuerpo no tiene riego sanguíneo directo?",["La córnea","La lengua","La oreja"]);
+Q("Cuerpo humano","¿Qué uñas crecen más rápido?",["Las de las manos","Las de los pies","Crecen igual"]);
+Q("Cuerpo humano","¿Qué pulmón es más grande?",["El derecho","El izquierdo","Son iguales"]);
+Q("Cuerpo humano","¿Dónde está el hueso sacro?",["Al final de la columna","En el cráneo","En el pie"]);
+Q("Cuerpo humano","¿Qué sustancia da color a la piel?",["Melanina","Queratina","Colágeno"]);
+Q("Cuerpo humano","¿Qué grupo sanguíneo es el receptor universal?",["AB positivo","0 negativo","A positivo"]);
+Q("Cuerpo humano","¿Qué parte del cuerpo se opera en una rinoplastia?",["La nariz","Los riñones","Los párpados"]);
+Q("Lengua","¿Cuál es el plural correcto de «champú»?",["Champús","Champúses","Champuses"]);
+Q("Lengua","¿Qué es un «mamotreto»?",["Un objeto grande y pesado","Un mamífero extinto","Un dulce"]);
+Q("Lengua","¿Qué palabra tiene las cinco vocales?",["Murciélago","Elefante","Hipopótamo"]);
+Q("Lengua","¿Qué es un «alguacil»?",["Un agente de la autoridad","Una hierba aromática","Un tipo de tejado"]);
+Q("Lengua","¿Qué es una «jofaina»?",["Una palangana","Una falda","Una danza"]);
+Q("Lengua","¿Qué significa «estar en Babia»?",["Estar distraído","Estar borracho","Estar enamorado"]);
+Q("Lengua","¿Dónde está Babia?",["En León","En Asturias","No existe"]);
+Q("Lengua","¿Qué es un «zagal»?",["Un muchacho","Un cuchillo","Un barco"]);
+Q("Lengua","¿Qué es una «falúa»?",["Una embarcación","Una mentira","Una prenda"]);
+Q("Lengua","¿De qué idioma viene la palabra «chocolate»?",["Náhuatl","Quechua","Francés"]);
+Q("Lengua","¿De qué idioma viene la palabra «robot»?",["Checo","Inglés","Japonés"]);
+Q("Lengua","¿Cuál es el gentilicio de Teruel?",["Turolense","Teruelano","Tirolés"]);
+Q("Inventos","¿Qué se inventó antes?",["La bicicleta","El automóvil","El avión"]);
+Q("Inventos","¿Qué inventó Manuel Jalón?",["La fregona","El futbolín","El botijo"]);
+Q("Inventos","¿En qué país se inventó la pólvora?",["China","Italia","Turquía"]);
+Q("Inventos","¿Qué red social nació antes?",["Facebook","Instagram","TikTok"]);
+Q("Inventos","¿Qué significan las siglas «www»?",["World Wide Web","World Web Window","Wide World Work"]);
+Q("Inventos","¿De qué nacionalidad era el inventor del bolígrafo, László Bíró?",["Húngaro","Francés","Italiano"]);
+Q("Inventos","¿Quiénes hicieron el primer vuelo a motor reconocido?",["Los hermanos Wright","Los hermanos Lumière","Los hermanos Montgolfier"]);
+Q("Inventos","¿Qué presentaron los hermanos Lumière en 1895?",["El cinematógrafo","El globo","La radio"]);
+Q("Historia","¿Qué imperio construyó el Coliseo?",["El romano","El griego","El otomano"]);
+Q("Historia","¿Qué rey de Inglaterra tuvo seis esposas?",["Enrique VIII","Ricardo III","Jorge V"]);
+Q("Historia","¿Quién cruzó los Alpes con elefantes?",["Aníbal","Alejandro Magno","Atila"]);
+Q("Historia","¿Dónde murió Napoleón?",["En la isla de Santa Elena","En la isla de Elba","En París"]);
+Q("Historia","¿Qué ciudad fue capital de España entre 1601 y 1606?",["Valladolid","Toledo","Sevilla"]);
+Q("Historia","¿En qué siglo vivió Leonardo da Vinci la mayor parte de su vida?",["Siglo XV","Siglo XIII","Siglo XVII"]);
+Q("Historia","¿Cuál fue el primer país en permitir votar a las mujeres a nivel nacional (1893)?",["Nueva Zelanda","Francia","Estados Unidos"]);
+Q("Historia","¿Cuál de las siete maravillas antiguas sigue en pie?",["La Gran Pirámide","El Coloso de Rodas","El Faro de Alejandría"]);
+Q("Historia","¿Quién fue el primer ser humano en el espacio?",["Yuri Gagarin","Neil Armstrong","Alan Shepard"]);
+Q("Historia","¿Cuánto duró la Guerra de los Seis Días?",["6 días","16 días","6 meses"]);
+Q("Geografía","¿Qué isla es más grande?",["Mallorca","Ibiza","Menorca"]);
+Q("Geografía","¿Cuál es la isla más grande del mundo?",["Groenlandia","Madagascar","Borneo"]);
+Q("Geografía","¿Qué país tiene más islas?",["Suecia","Filipinas","Grecia"]);
+Q("Geografía","¿Con qué país tiene Francia su frontera terrestre más larga?",["Brasil","España","Bélgica"]);
+Q("Geografía","¿Qué capital europea está más al norte?",["Reikiavik","Helsinki","Oslo"]);
+Q("Geografía","¿Qué río pasa por Valladolid?",["Pisuerga","Tormes","Tajo"]);
+Q("Geografía","¿Qué río pasa por Salamanca?",["Tormes","Duero","Ebro"]);
+Q("Geografía","¿Qué ciudad española tiene el Pilar y la Aljafería?",["Zaragoza","Huesca","Burgos"]);
+Q("Geografía","¿En qué país está el Kilimanjaro?",["Tanzania","Kenia","Etiopía"]);
+Q("Geografía","¿A qué país pertenece la isla de Pascua?",["Chile","Perú","Ecuador"]);
+Q("Geografía","¿A qué país pertenecen las islas Galápagos?",["Ecuador","Colombia","Chile"]);
+Q("Ciencia","¿Qué planeta es el más caliente del sistema solar?",["Venus","Mercurio","Marte"]);
+Q("Ciencia","¿Dónde viaja más rápido el sonido?",["En el agua","En el aire","En el vacío"]);
+Q("Ciencia","¿Qué tipo de astro es el Sol?",["Una estrella","Un planeta","Un cometa"]);
+Q("Ciencia","¿Qué dejó de ser considerado planeta en 2006?",["Plutón","Neptuno","Ceres"]);
+Q("Ciencia","¿Qué le falta al número pi: 3,14…?",["159","195","519"]);
+Q("Ciencia","¿Qué mineral es el más blando?",["Talco","Yeso","Cuarzo"]);
+Q("Ciencia","¿Qué ángulo mide menos de 90 grados?",["Agudo","Obtuso","Recto"]);
+Q("Ciencia","¿Cuánto suman los ángulos de un triángulo?",["180º","90º","360º"]);
+Q("Deportes","¿Cuántas veces ganó Rafa Nadal el US Open?",["4","2","6"]);
+Q("Deportes","¿En qué país se inventó el baloncesto?",["Estados Unidos","Canadá","Inglaterra"]);
+Q("Deportes","¿Qué país ganó el primer Mundial de fútbol, en 1930?",["Uruguay","Argentina","Brasil"]);
+Q("Deportes","¿Cuánto dura un asalto de boxeo profesional masculino?",["3 minutos","2 minutos","5 minutos"]);
+Q("Deportes","¿Qué color de cinturón de judo es de mayor nivel?",["Negro","Marrón","Azul"]);
+Q("Deportes","¿Qué deporte practicaba Mireia Belmonte?",["Natación","Atletismo","Gimnasia"]);
+Q("Deportes","¿Qué selección ganó el Mundial femenino de fútbol de 2023?",["España","Inglaterra","Estados Unidos"]);
+Q("Cine y TV","¿Quién presentó «Saber y ganar» desde sus inicios?",["Jordi Hurtado","Carlos Sobera","Constantino Romero"]);
+Q("Cine y TV","¿Cuántos enanitos acompañan a Blancanieves?",["7","6","8"]);
+Q("Cine y TV","¿Cuál de estos enanitos NO habla?",["Mudito","Gruñón","Dormilón"]);
+Q("Cine y TV","¿En qué película dicen «Siempre nos quedará París»?",["Casablanca","Gilda","Titanic"]);
+Q("Cine y TV","¿Qué animal es Simba?",["Un león","Un tigre","Una pantera"]);
+Q("Cine y TV","¿De qué color es la pastilla que toma Neo en «Matrix»?",["Roja","Azul","Verde"]);
+Q("Cine y TV","¿Qué número de agente es James Bond?",["007","006","001"]);
+Q("Música","¿Qué cantante se llamaba en realidad Farrokh Bulsara?",["Freddie Mercury","George Michael","Elton John"]);
+Q("Música","¿Qué instrumento tocaba Louis Armstrong?",["Trompeta","Piano","Batería"]);
+Q("Música","¿Qué nota va después de «sol»?",["La","Fa","Si"]);
+Q("Música","¿Qué país ha ganado Eurovisión solo dos veces hasta 2025?",["España","Suecia","Irlanda"]);
+Q("Música","¿De qué país es la cumbia en su origen?",["Colombia","Argentina","Cuba"]);
+Q("Arte y Letras","¿Qué pintora mexicana es famosa por sus autorretratos?",["Frida Kahlo","Remedios Varo","Leonora Carrington"]);
+Q("Arte y Letras","¿Quién escribió «Platero y yo»?",["Juan Ramón Jiménez","Antonio Machado","Miguel Hernández"]);
+Q("Arte y Letras","¿De qué color se viste Caperucita?",["Rojo","Azul","Verde"]);
+Q("Arte y Letras","¿Quién pintó «Los fusilamientos del 3 de mayo»?",["Goya","Velázquez","Sorolla"]);
+Q("Arte y Letras","¿Quién escribió «Frankenstein»?",["Mary Shelley","Bram Stoker","Edgar Allan Poe"]);
+Q("Arte y Letras","¿Cuánto tarda en dar la vuelta al mundo Phileas Fogg?",["80 días","100 días","40 días"]);
+Q("Gastronomía","¿Qué es el tofu?",["Cuajada de soja","Queso de cabra","Pasta de arroz"]);
+Q("Gastronomía","¿De qué está hecho el mazapán, además de azúcar?",["Almendra","Avellana","Coco"]);
+Q("Gastronomía","¿Qué especia es la más cara por peso?",["Azafrán","Vainilla","Canela"]);
+Q("Gastronomía","¿Qué lleva un «carajillo»?",["Café y licor","Té y limón","Leche y miel"]);
+Q("Gastronomía","¿Qué alimento prácticamente no caduca si se conserva bien?",["La miel","El yogur","La mantequilla"]);
+Q("Gastronomía","¿De qué país es el cruasán en su origen, según la historia más aceptada?",["Austria","Francia","Bélgica"]);
+Q("Gastronomía","¿Qué fruto NO es un cítrico?",["Granada","Pomelo","Lima"]);
+Q("Curiosidades","¿Qué día del año tiene menos horas de luz en España?",["Hacia el 21 de diciembre","El 1 de enero","El 1 de noviembre"]);
+Q("Curiosidades","¿Cuántos segundos tiene una hora?",["3.600","6.000","1.440"]);
+Q("Curiosidades","¿Qué se esconde en un roscón de Reyes?",["Un haba y una figurita","Una moneda y un anillo","Una almendra y un dado"]);
+Q("Curiosidades","¿Cuántos cuernos tiene un unicornio?",["1","2","3"]);
+Q("Curiosidades","¿Cuánto mide la distancia oficial del punto de penalti a la portería?",["11 metros","9 metros","12 metros"]);
+Q("Curiosidades","¿Cuál es el naipe que NO está en la baraja española?",["Diamantes","Bastos","Copas"]);
+Q("Curiosidades","¿Qué lado del barco es «babor» mirando a proa?",["Izquierda","Derecha","Detrás"]);
+Q("Curiosidades","¿Qué número de lotería es «la niña bonita»?",["15","13","22"]);
+Q("Curiosidades","¿Cuántos ceros tiene un millón?",["6","7","9"]);
+Q("Curiosidades","¿Qué día trae mala suerte en España según la tradición?",["Martes 13","Viernes 13","Lunes 13"]);
+// ---- 2 respuestas (todo o nada)
+Q("Animales","¿Qué animal es más pesado?",["Un hipopótamo","Un oso polar"]);
+Q("Animales","¿Las hormigas duermen?",["Sí","No"]);
+Q("Animales","¿Son los avestruces capaces de esconder la cabeza bajo tierra por miedo?",["No, es un mito","Sí"]);
+Q("Animales","¿Qué animal tiene más dientes?",["Un caracol","Un cocodrilo"]);
+Q("Animales","¿De dónde son originarios los canguros?",["Australia","Sudáfrica"]);
+Q("Animales","¿A los toros les enfurece el color rojo?",["No, no lo distinguen bien","Sí"]);
+Q("Animales","¿La araña es un insecto?",["No","Sí"]);
+Q("Cuerpo humano","¿Se puede estornudar profundamente dormido?",["No","Sí"]);
+Q("Cuerpo humano","¿Usamos solo el 10% del cerebro?",["No, es un mito","Sí"]);
+Q("Cuerpo humano","¿Somos más altos por la mañana o por la noche?",["Por la mañana","Por la noche"]);
+Q("Cuerpo humano","¿Afeitarse hace que el pelo crezca más fuerte?",["No","Sí"]);
+Q("Cuerpo humano","¿Qué hueso es más largo?",["La tibia","El radio"]);
+Q("Lengua","¿Existe la palabra «murciégalo» en el diccionario?",["Sí","No"]);
+Q("Lengua","¿Se dice «el agua fría» o «el agua frío»?",["El agua fría","El agua frío"]);
+Q("Lengua","¿Qué es un «ósculo»?",["Un beso","Un hueso"]);
+Q("Lengua","¿Qué es un «orzuelo»?",["Una inflamación del párpado","Una olla pequeña"]);
+Q("Inventos","¿Qué se fundó antes?",["Nintendo","Ford"]);
+Q("Inventos","¿Qué fabricó antes Lamborghini?",["Tractores","Coches deportivos"]);
+Q("Inventos","¿Qué se inventó antes, el encendedor o las cerillas de fricción?",["El encendedor","Las cerillas de fricción"]);
+Q("Historia","¿Qué construcción es más antigua?",["Stonehenge","El Partenón"]);
+Q("Historia","¿Quién reinó antes en España?",["Felipe II","Carlos III"]);
+Q("Historia","¿Llevaban los vikingos cuernos en el casco?",["No","Sí"]);
+Q("Historia","¿Dijo María Antonieta «que coman pasteles»?",["No hay pruebas de ello","Sí, está documentado"]);
+Q("Historia","¿Qué ciudad fue antes capital de la España visigoda?",["Toledo","Madrid"]);
+Q("Geografía","¿Qué país es más grande: India o Argentina?",["India","Argentina"]);
+Q("Geografía","¿Qué comunidad autónoma es más grande?",["Castilla y León","Andalucía"]);
+Q("Geografía","¿Qué provincia es más grande?",["Badajoz","Zaragoza"]);
+Q("Geografía","¿Qué isla está más cerca de la península?",["Ibiza","Mallorca"]);
+Q("Geografía","¿Qué país tiene más población?",["Italia","Polonia"]);
+Q("Geografía","¿Cuál es más profundo?",["La fosa de las Marianas","El Gran Cañón"]);
+Q("Geografía","¿Qué océano es más grande?",["Atlántico","Índico"]);
+Q("Geografía","¿Qué río es más largo?",["Ebro","Guadalquivir"]);
+Q("Geografía","¿Cuál es el mayor desierto del mundo contando los fríos?",["La Antártida","El Sáhara"]);
+Q("Ciencia","¿Qué se congela antes?",["El agua dulce","El agua de mar"]);
+Q("Ciencia","¿Se oye el sonido en el vacío del espacio?",["No","Sí"]);
+Q("Ciencia","¿Qué pesa más, un litro de agua o un litro de aceite?",["El litro de agua","El litro de aceite"]);
+Q("Ciencia","¿Cuándo está la Tierra más cerca del Sol?",["En enero","En julio"]);
+Q("Deportes","¿Qué deporte se jugó en la Luna?",["Golf","Fútbol"]);
+Q("Deportes","¿Qué se disputó antes?",["El primer Tour de Francia","El primer Mundial de fútbol"]);
+Q("Deportes","¿Qué pista es más grande?",["La de tenis","La de pádel"]);
+Q("Deportes","¿Son de oro macizo las medallas de oro olímpicas actuales?",["No","Sí"]);
+Q("Cine y TV","¿Qué película se estrenó antes?",["E.T.","Regreso al futuro"]);
+Q("Cine y TV","¿Qué cadena empezó a emitir antes?",["Antena 3","Telecinco"]);
+Q("Cine y TV","¿Quién es mayor?",["Mickey Mouse","Bugs Bunny"]);
+Q("Cine y TV","¿Ganó Hitchcock algún Óscar al mejor director?",["No","Sí"]);
+Q("Cine y TV","¿Qué serie empezó antes?",["Los Simpson","Friends"]);
+Q("Música","¿Tiene letra oficial el himno de España?",["No","Sí"]);
+Q("Música","¿Qué instrumento es más grande?",["El contrabajo","El violonchelo"]);
+Q("Arte y Letras","¿Vendió Van Gogh muchos cuadros en vida?",["No, poquísimos","Sí, cientos"]);
+Q("Arte y Letras","¿Qué cuadro es más grande?",["El Guernica","La Gioconda"]);
+Q("Arte y Letras","¿Se terminó la Sagrada Familia en vida de Gaudí?",["No","Sí"]);
+Q("Gastronomía","¿Qué tiene más cafeína por cada 100 ml?",["El café","La cola"]);
+Q("Gastronomía","Botánicamente, ¿la fresa es una baya?",["No","Sí"]);
+Q("Gastronomía","¿El cacahuete es botánicamente un fruto seco o una legumbre?",["Una legumbre","Un fruto seco"]);
+Q("Gastronomía","¿De dónde es originario el tomate?",["América","Italia"]);
+Q("Gastronomía","¿El chocolate blanco lleva manteca de cacao?",["Sí","No"]);
+Q("Gastronomía","¿Qué contiene más agua?",["El pepino","El plátano"]);
+Q("Curiosidades","¿Qué suman todos los números de una ruleta europea?",["666","777"]);
+Q("Curiosidades","¿Hay más combinaciones posibles en una baraja o segundos desde el Big Bang?",["Combinaciones de la baraja","Segundos desde el Big Bang"]);
+Q("Curiosidades","¿Qué fue antes en España?",["El sorteo de la Lotería de Navidad","El sorteo de la ONCE"]);
+Q("Curiosidades","¿Qué dura más?",["Un siglo","Quince lustros"]);
+Q("Curiosidades","¿Qué es más: media docena de docenas o una docena de medias docenas?",["Son lo mismo","Media docena de docenas"]);
+Q("Geografía","¿Qué ciudad española conserva completa su muralla romana, Patrimonio de la Humanidad?",["Lugo","Ávila","Girona","Soria"]);
+Q("Historia","¿Qué empezó antes: la Revolución Francesa o la Guerra de la Independencia española?",["La Revolución Francesa","La Guerra de la Independencia"]);
+Q("Geografía","¿Qué ciudad está más al norte: Londres o Nueva York?",["Londres","Nueva York"]);
+Q("Historia","¿Quién murió antes: Julio César o Cleopatra?",["Julio César","Cleopatra"]);
+Q("Arte y Letras","¿Quién nació antes: Cervantes o Velázquez?",["Cervantes","Velázquez"]);
+Q("Música","¿Quién nació antes: Mozart o Beethoven?",["Mozart","Beethoven"]);
+Q("Inventos","¿Qué se inventó antes: la lata de conservas o el abrelatas?",["La lata de conservas","El abrelatas"]);
+
+</script>
+<script>
+"use strict";
+/* =========================================================
+   EL MILLÓN · juego de trampillas (inspirado en Atrapa un millón)
+   - Pantalla principal (tele): dirige la partida y muestra el QR.
+   - Móviles: cada pareja escanea el QR y arrastra sus fajos.
+   - Sincronización en tiempo real: Supabase Realtime (broadcast + presence).
+   ========================================================= */
+
+/* ================= CONFIG ================= */
+const PACK = 25000;           // valor de cada fajo (como en el programa)
+const NP = 40;                // 40 fajos = 1.000.000 €
+const LV = [4,4,4,4,3,3,3,2]; // respuestas por pregunta (formato del programa)
+const GS = window.GAME_SETTINGS || {};
+const TQ = GS.segundosPregunta || 60;
+const TC = GS.segundosTema || 15;
+const MAXT = 6;               // máximo de parejas
+const L = "ABCD";
+
+/* ================= UTILIDADES ================= */
+const $ = s => document.querySelector(s);
+const sum = a => a.reduce((x,y)=>x+y,0);
+const fmt = p => (p*PACK).toLocaleString("es-ES") + " €";
+const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function clean(s){return String(s||"").replace(/[\u0000-\u001f\u007f-\u009f­​-‏‪-‮⁠-⁯﻿]/g,"").trim().slice(0,22);}
+function genCode(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ";let s="";for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s;}
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600);}
+function bricks(n){return '<i class="b"></i>'.repeat(Math.max(0,n|0));}
+function timerHTML(left,total){return `<div class="timer ${left<=10?"warn":""}" style="--p:${Math.max(0,left/total)}"><span>${left}</span></div>`;}
+function joinURL(code){return location.origin+location.pathname+"?join="+code;}
+function qrSVG(text){
+  try{ const q=qrcode(0,"M"); q.addData(text); q.make(); return q.createSvgTag({cellSize:6,margin:0,scalable:true}); }
+  catch(e){ return '<div style="color:#000;padding:20px;line-height:1.3">No se pudo generar el QR</div>'; }
+}
+
+/* ================= SONIDO (solo pantalla principal) ================= */
+let AC=null;
+function initAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();}catch(e){AC=null;}}
+function tone(f,d,type,v,t0,f2){if(!AC)return;const t=AC.currentTime+(t0||0);const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05);}
+function sfx(k){if(role!=="host")return;try{
+  if(k==="tick")tone(880,.07,"square",.05);
+  else if(k==="start"){tone(392,.15,"triangle",.15);tone(523,.3,"triangle",.15,.15);}
+  else if(k==="open")tone(320,.3,"sawtooth",.07,0,140);
+  else if(k==="drop"){tone(200,.7,"sawtooth",.14,0,40);tone(90,.6,"square",.07,.1,35);}
+  else if(k==="win")[523,659,784,1047].forEach((f,i)=>tone(f,.28,"triangle",.14,i*.12));
+  else if(k==="lose")[392,330,262,196].forEach((f,i)=>tone(f,.4,"sawtooth",.09,i*.25));
+}catch(e){}}
+
+/* ================= SUPABASE ================= */
+let sb=null;
+try{
+  const ok=window.supabase&&window.SUPABASE_URL&&window.SUPABASE_ANON_KEY&&!/TU-PROYECTO|PEGA-AQUI/.test(window.SUPABASE_URL+window.SUPABASE_ANON_KEY);
+  if(ok) sb=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY,{realtime:{params:{eventsPerSecond:20}}});
+}catch(e){sb=null;}
+let ch=null;                  // canal de la partida
+function leaveChannel(){ if(ch){ try{ sb.removeChannel(ch); }catch(e){} ch=null; } }
+
+let role=null;                // null | "host" | "phone"
+let nmove=1;                  // fajos que se mueven por arrastre
+const animStart=new Map();
+
+/* ================= ANFITRIÓN (pantalla principal) ================= */
+let G=null, tmr=null, revT=null, hb=null;
+let teamPres=[];              // parejas conectadas (presence)
+const teamMsg={};             // último mensaje de cada pareja
+function newGame(mode){
+  G={mode,code:mode==="online"?genCode():"",teams:[],ph:"lobby",qn:0,ti:0,seq:0,cats:[],q:null,ok:-1,alloc:[],left:0,lock:false,res:null,used:loadUsed(),lobby:[],onl:new Set(),nLocal:2,localNames:Array.from({length:MAXT},(_,i)=>"Pareja "+(i+1))};
+}
+function pub(){
+  return {ph:G.ph,code:G.code,qn:G.qn,seq:G.seq,turn:(G.teams[G.ti]&&G.teams[G.ti].id)||null,cats:G.cats,
+    q:G.q?{t:G.q.q,o:G.q.o,c:G.q.c,r:G.q.real}:null,left:G.left,alloc:G.alloc,lock:G.lock,res:G.res,
+    teams:G.teams.map(t=>({id:t.id,n:t.name,m:t.money,out:t.out})),lobby:G.lobby.map(t=>({id:t.id,n:t.name})),ts:Date.now()};
+}
+function publish(){ if(ch&&G&&G.mode==="online") ch.send({type:"broadcast",event:"state",payload:pub()}).catch(()=>{}); }
+function hostOnline(){
+  newGame("online"); role="host"; render();
+  ch=sb.channel("millon-"+G.code,{config:{broadcast:{self:false},presence:{key:"host"}}});
+  ch.on("presence",{event:"sync"},()=>{
+      const st=ch.presenceState(); const list=[];
+      Object.values(st).forEach(arr=>arr.forEach(m=>{if(m&&m.role==="team"&&typeof m.tid==="string")list.push(m);}));
+      teamPres=list; onHostPeers(); publish();
+    })
+    .on("broadcast",{event:"team"},({payload})=>{
+      if(payload&&typeof payload.tid==="string"){teamMsg[payload.tid]=payload;onHostPeers();}
+    })
+    .on("broadcast",{event:"hello"},()=>publish())
+    .subscribe(async status=>{
+      if(status==="SUBSCRIBED"){ await ch.track({role:"host"}); publish(); }
+      else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT") toast("Problema de conexión con Supabase. Revisa config.js");
+    });
+  clearInterval(hb); hb=setInterval(publish,2000);   // latido para quien entre tarde
+}
+function validAlloc(a,money,n){
+  if(!Array.isArray(a)||a.length!==n)return null;
+  let s=0;for(const v of a){if(!Number.isInteger(v)||v<0)return null;s+=v;}
+  if(s>money||!a.includes(0))return null;
+  return a.slice();
+}
+function onHostPeers(){
+  if(!G)return;
+  G.onl=new Set(teamPres.map(m=>m.tid));
+  if(G.ph==="lobby"){
+    const m=new Map();
+    teamPres.forEach(pr=>{if(!m.has(pr.tid))m.set(pr.tid,{id:pr.tid.slice(0,40),name:clean(pr.name)||"Pareja",t0:+pr.t0||0});});
+    G.lobby=[...m.values()].sort((a,b)=>a.t0-b.t0).slice(0,MAXT);
+    render(); return;
+  }
+  const cur=G.teams[G.ti];
+  if(cur){
+    const pr=teamMsg[cur.id];
+    if(pr&&pr.k===G.seq){
+      if(G.ph==="cat"&&(pr.cat===0||pr.cat===1)&&pr.cat<G.cats.length){chooseCat(pr.cat);return;}
+      if(G.ph==="q"&&!G.lock){
+        const a=validAlloc(pr.alloc,cur.money,G.q.o.length);
+        if(a&&a.join()!==G.alloc.join()){G.alloc=a;publish();}
+        if(pr.lock===true){lockIn();return;}
+      }
+    }
+  }
+  render();
+}
+/* Preguntas ya jugadas: se recuerdan en este dispositivo para no repetir entre partidas */
+function loadUsed(){
+  let u=new Set(); try{u=new Set(JSON.parse(localStorage.getItem("millon_usadas")||"[]"));}catch(e){}
+  // La primera vez con el banco ampliado, las preguntas antiguas cuentan como ya jugadas: salen antes las nuevas
+  let v="2"; try{v=localStorage.getItem("millon_banco");}catch(e){}
+  if(v!=="2"){BANK.slice(0,typeof OLD_COUNT==="number"?OLD_COUNT:0).forEach(b=>u.add(b.q));try{localStorage.setItem("millon_banco","2");localStorage.setItem("millon_usadas",JSON.stringify([...u]));}catch(e){}}
+  return u;
+}
+function saveUsed(){try{localStorage.setItem("millon_usadas",JSON.stringify([...G.used]));}catch(e){}}
+function avail(n){const r=[];BANK.forEach((b,i)=>{if(b.o.length===n&&!G.used.has(b.q))r.push(i);});return r;}
+function pickCats(){
+  const n=LV[G.qn];
+  if(!avail(n).length) {BANK.forEach(b=>{if(b.o.length===n)G.used.delete(b.q);});saveUsed();}
+  const all=avail(n), cats=shuffle([...new Set(all.map(i=>BANK[i].c))]);
+  // mientras queden preguntas reales del programa, uno de los dos temas tiene alguna
+  const rc=cats.find(c=>all.some(i=>BANK[i].real&&BANK[i].c===c));
+  return shuffle((rc?[rc,...cats.filter(c=>c!==rc)]:cats).slice(0,2));
+}
+function startTimer(sec,done){
+  stopTimer(); const end=Date.now()+sec*1000; G.left=sec;
+  tmr=setInterval(()=>{
+    const l=Math.max(0,Math.ceil((end-Date.now())/1000));
+    if(l!==G.left){G.left=l;if(G.ph==="q"&&l<=10&&l>0)sfx("tick");publish();render();}
+    if(l<=0){stopTimer();done();}
+  },200);
+}
+function stopTimer(){if(tmr){clearInterval(tmr);tmr=null;}}
+function startGame(){
+  const src=G.mode==="online"?G.lobby:G.localNames.slice(0,G.nLocal).map((n,i)=>({id:"L"+i,name:clean(n)||("Pareja "+(i+1))}));
+  if(!src.length)return;
+  G.teams=src.map(t=>({id:t.id,name:t.name,money:NP,out:false}));
+  G.qn=0;G.ti=0;animStart.clear();beginTurn();
+}
+function beginTurn(){
+  clearTimeout(revT);
+  G.seq++;G.cats=pickCats();G.q=null;G.alloc=[];G.lock=false;G.res=null;G.ph="cat";
+  startTimer(TC,()=>chooseCat(Math.floor(Math.random()*G.cats.length)));
+  publish();render();
+}
+function chooseCat(i){
+  if(G.ph!=="cat")return;
+  const n=LV[G.qn], c=G.cats[i]!==undefined?G.cats[i]:G.cats[0];
+  let pool=avail(n).filter(j=>BANK[j].c===c); if(!pool.length)pool=avail(n);
+  const real=pool.filter(j=>BANK[j].real); if(real.length)pool=real;   // da prioridad a las del programa
+  const j=pool[Math.floor(Math.random()*pool.length)]; G.used.add(BANK[j].q); saveUsed();
+  const b=BANK[j]; const idx=shuffle([...b.o.keys()]);
+  G.q={q:b.q,c:b.c,real:b.real,o:idx.map(k=>b.o[k])}; G.ok=idx.indexOf(0);
+  G.alloc=Array(n).fill(0); G.ph="q"; sfx("start");
+  startTimer(TQ,lockIn); publish(); render();
+}
+function lockIn(){
+  if(G.ph!=="q")return;
+  stopTimer(); G.lock=true; G.ph="rev";
+  const cur=G.teams[G.ti];
+  G.res={open:[],done:false,ok:-1,unp:cur.money-sum(G.alloc)};
+  publish(); render();
+  const wrong=G.alloc.map((v,i)=>i).filter(i=>i!==G.ok).sort((a,b)=>G.alloc[a]-G.alloc[b]);
+  let k=0;
+  const step=()=>{
+    if(k<wrong.length){
+      const w=wrong[k++]; G.res={...G.res,open:[...G.res.open,w]};
+      sfx(G.alloc[w]>0?"drop":"open"); publish(); render(); revT=setTimeout(step,2300);
+    }else{
+      cur.money=G.alloc[G.ok]; if(cur.money<=0)cur.out=true;
+      G.res={...G.res,ok:G.ok,done:true};
+      sfx(cur.money>0?"win":"lose"); publish(); render(); revT=setTimeout(nextTurn,9000);
+    }
+  };
+  revT=setTimeout(step,2600);
+}
+function nextTurn(){
+  clearTimeout(revT);
+  if(G.ph!=="rev"||!G.res||!G.res.done)return;
+  let ti=G.ti+1, qn=G.qn;
+  for(;;){
+    if(ti>=G.teams.length){ti=0;qn++;}
+    if(qn>=LV.length||G.teams.every(t=>t.out)){G.ph="end";G.cats=[];publish();render();return;}
+    if(!G.teams[ti].out)break;
+    ti++;
+  }
+  G.ti=ti;G.qn=qn;beginTurn();
+}
+function backToLobby(){
+  stopTimer();clearTimeout(revT);
+  G.ph="lobby";G.teams=[];G.q=null;G.res=null;G.alloc=[];G.cats=[];G.qn=0;G.ti=0;
+  onHostPeers(); publish();
+}
+
+/* ================= MÓVIL (pareja) ================= */
+function getTid(){let t=null;try{t=localStorage.getItem("millon_tid");}catch(e){}if(!t){t="t"+Math.random().toString(36).slice(2,12);try{localStorage.setItem("millon_tid",t);}catch(e){}}return t;}
+let savedName="";try{savedName=localStorage.getItem("millon_name")||"";}catch(e){}
+const P={code:"",name:savedName,tid:getTid(),t0:Date.now(),joined:false,s:null,alloc:[],k:-1,lock:false,cat:null,lastSend:0};
+function sendP(){
+  if(!ch)return; P.lastSend=Date.now();
+  ch.send({type:"broadcast",event:"team",payload:{tid:P.tid,k:P.k,alloc:P.alloc,lock:P.lock,cat:P.cat}}).catch(()=>{});
+}
+function phoneJoin(){
+  P.code=P.code.toUpperCase().replace(/[^A-Z]/g,"");
+  P.name=clean(P.name);
+  if(P.code.length!==4)return toast("El código tiene 4 letras (lo ves en la tele)");
+  if(!P.name)return toast("Poned un nombre a vuestra pareja");
+  if(!sb)return toast("Falta configurar Supabase (config.js)");
+  try{localStorage.setItem("millon_name",P.name);}catch(e){}
+  leaveChannel();
+  ch=sb.channel("millon-"+P.code,{config:{broadcast:{self:false},presence:{key:P.tid}}});
+  ch.on("broadcast",{event:"state"},({payload})=>{ if(payload&&payload.code===P.code){P.s=payload;onPhoneState();} })
+    .subscribe(async status=>{
+      if(status==="SUBSCRIBED"){
+        await ch.track({role:"team",tid:P.tid,name:P.name,t0:P.t0});
+        ch.send({type:"broadcast",event:"hello",payload:{}}).catch(()=>{});
+        sendP();
+      } else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT") toast("Problema de conexión. Reintentando…");
+    });
+  P.joined=true; render();
+}
+function onPhoneState(){
+  const s=P.s, mine=s&&s.turn===P.tid;
+  if(mine&&s.seq!==P.k){P.k=s.seq;P.alloc=[];P.lock=false;P.cat=null;sendP();}
+  if(mine&&s.ph==="q"&&s.q&&P.alloc.length!==s.q.o.length){P.alloc=Array(s.q.o.length).fill(0);sendP();}
+  // reenvío periódico por si algún mensaje se pierde
+  if(mine&&(s.ph==="q"||s.ph==="cat")&&Date.now()-P.lastSend>1500)sendP();
+  if(!drag)render();
+}
+
+/* ================= ARRASTRAR FAJOS ================= */
+function applyMove(alloc,money,from,to,n){
+  if(from===to)return null;
+  const a=alloc.slice(), bank=money-sum(a);
+  n=from==="bank"?Math.min(n,bank):Math.min(n,a[+from]||0);
+  if(n<=0)return null;
+  if(from!=="bank")a[+from]-=n;
+  if(to!=="bank")a[+to]+=n;
+  if(!a.includes(0)){toast("¡Hay que dejar al menos una trampilla vacía!");return null;}
+  return a;
+}
+function dragCtx(){
+  if(role==="host"&&G&&G.mode==="local"&&G.ph==="q"&&!G.lock){
+    const cur=G.teams[G.ti];return {alloc:G.alloc,money:cur.money,set:a=>{G.alloc=a;render();}};
+  }
+  if(role==="phone"&&P.s&&P.s.turn===P.tid&&P.s.ph==="q"&&!P.lock&&P.s.q){
+    const me=P.s.teams.find(t=>t.id===P.tid); if(!me)return null;
+    if(P.alloc.length!==P.s.q.o.length)P.alloc=Array(P.s.q.o.length).fill(0);
+    return {alloc:P.alloc,money:me.m,set:a=>{P.alloc=a;sendP();render();}};
+  }
+  return null;
+}
+let drag=null;
+function moveGhost(x,y){
+  if(!drag)return;
+  drag.g.style.transform=`translate(${x}px,${y}px)`;
+  const el=document.elementFromPoint(x,y); const t=el&&el.closest("[data-drop]");
+  document.querySelectorAll(".hover").forEach(e=>{if(e!==t)e.classList.remove("hover");});
+  if(t)t.classList.add("hover");
+}
+document.addEventListener("pointerdown",e=>{
+  const src=e.target.closest("[data-src]"); if(!src)return;
+  const ctx=dragCtx(); if(!ctx)return;
+  const from=src.dataset.src;
+  const have=from==="bank"?ctx.money-sum(ctx.alloc):(ctx.alloc[+from]||0);
+  if(have<=0)return;
+  e.preventDefault();
+  const n=nmove==="all"?have:Math.min(nmove,have);
+  const g=document.createElement("div"); g.className="ghost";
+  g.innerHTML=`<div class="gb">${bricks(Math.min(n,6))}</div><span>${fmt(n)}</span>`;
+  document.body.appendChild(g); drag={from,n,g}; moveGhost(e.clientX,e.clientY);
+});
+document.addEventListener("pointermove",e=>{if(drag){e.preventDefault();moveGhost(e.clientX,e.clientY);}},{passive:false});
+document.addEventListener("pointerup",e=>{
+  if(!drag)return; const d=drag; drag=null; d.g.remove();
+  document.querySelectorAll(".hover").forEach(x=>x.classList.remove("hover"));
+  const el=document.elementFromPoint(e.clientX,e.clientY); const t=el&&el.closest("[data-drop]");
+  const ctx=dragCtx();
+  if(t&&ctx){
+    const a=applyMove(ctx.alloc,ctx.money,d.from,t.dataset.drop,d.n);
+    if(a){ctx.set(a);try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}return;}
+  }
+  render();
+});
+document.addEventListener("pointercancel",()=>{if(drag){drag.g.remove();drag=null;render();}});
+document.addEventListener("touchmove",e=>{if(drag)e.preventDefault();},{passive:false});
+
+/* ================= VISTAS ================= */
+function zonesHTML(s,inter){
+  const res=s.ph==="rev"?s.res:null;
+  return s.q.o.map((o,i)=>{
+    const v=s.alloc[i]||0, opened=!!(res&&res.open.includes(i)), ok=!!(res&&res.done&&res.ok===i);
+    let fc="",st="";
+    if(opened){const key=s.seq+"-"+i;if(!animStart.has(key))animStart.set(key,Date.now());const el=Date.now()-animStart.get(key);if(el>1700)fc="gone";else{fc="falling";st=` style="--d:-${el}ms"`;}}
+    return `<div class="zone ${opened?"open "+fc:""} ${ok?"ok":""}"${st} ${inter?`data-drop="${i}"`:""}>
+      <div class="zl"><span class="let">${L[i]}</span><span>${esc(o)}</span></div>
+      <div class="stack" ${inter&&v>0?`data-src="${i}"`:""}>${bricks(v)}</div>
+      <div class="za">${v?fmt(v):"—"}</div>${opened?'<div class="hole">✕</div>':""}</div>`;
+  }).join("");
+}
+function controls(bank){
+  return `<div class="ctrl">
+    <div class="bank" data-drop="bank"><div class="bl">Sin colocar<br><b>${fmt(bank)}</b></div><div class="stack" ${bank>0?'data-src="bank"':""}>${bricks(bank)}</div></div>
+    <div class="chips">Fajos por arrastre: ${[1,2,4,10,"all"].map(n=>`<button class="chip ${nmove===n?"on":""}" data-act="n" data-v="${n}">${n==="all"?"Todos":n+" ("+fmt(n)+")"}</button>`).join("")}</div>
+    <button class="big lock" data-act="lock">${bank>0?`Confirmar (se perderán ${fmt(bank)})`:"¡Confirmar respuesta!"}</button></div>`;
+}
+function endHTML(s,tv){
+  const r=[...s.teams].sort((a,b)=>b.m-a.m), w=r[0];
+  return `<div class="end"><div class="brand big">EL MILLÓN</div>
+   <h2>${w&&w.m>0?`🏆 ${esc(w.n)} se lleva ${fmt(w.m)}`:"Nadie ha conseguido atrapar el dinero"}</h2>
+   <div class="rank">${r.map((t,i)=>`<div class="rk"><span>${i+1}. ${esc(t.n)}</span><span>${fmt(t.m)}</span></div>`).join("")}</div>
+   ${tv?'<button class="big" data-act="again">Nueva partida</button>':""}</div>`;
+}
+function landing(){
+  const can=!!sb;
+  const note=can?"":'<div class="note">⚠️ Falta configurar Supabase en <b>config.js</b> para conectar los móviles. Mientras tanto podéis jugar en un solo dispositivo.</div>';
+  return `<div class="landing">
+   <div class="brand huge">EL MILLÓN</div>
+   <div class="sub">Juego de trampillas para 1 a ${MAXT} parejas · inspirado en <i>Atrapa un millón</i></div>
+   <div class="roles">
+     <button class="role" data-act="tv" ${can?"":"disabled"}>📺<b>Pantalla principal</b><span>Ábrelo en la tele o el portátil</span></button>
+     <button class="role" data-act="phone" ${can?"":"disabled"}>📱<b>Soy una pareja</b><span>O escanea el QR de la tele</span></button>
+   </div>${note}
+   <button class="link" data-act="local">o jugad todos en un solo dispositivo</button>
+   <details class="rules"><summary>Reglas (como en el programa)</summary><ul>
+     <li>Cada pareja empieza con <b>1.000.000 €</b> en <b>40 fajos de 25.000 €</b>.</li>
+     <li><b>8 preguntas</b>: de la 1 a la 4 hay 4 respuestas; de la 5 a la 7, 3 respuestas; la 8ª es el <b>todo o nada</b> con 2.</li>
+     <li>Antes de cada pregunta, la pareja elige entre <b>dos temas</b>.</li>
+     <li>Tenéis <b>${TQ} segundos</b> para arrastrar los fajos a las trampillas. Lo que quede sin colocar al acabar el tiempo, se pierde.</li>
+     <li>Siempre hay que dejar <b>al menos una trampilla vacía</b>.</li>
+     <li>Se abren las trampillas incorrectas y el dinero que haya encima cae. Os quedáis solo con lo de la respuesta buena.</li>
+     <li>Se juega por turnos: cada pareja responde su pregunta y pasa a la siguiente.</li>
+   </ul></details></div>`;
+}
+function hostLobby(){
+  if(G.mode==="online"){
+    const url=joinURL(G.code);
+    return `<div class="lobby"><div class="brand big">EL MILLÓN</div>
+     <div class="qrbox"><div class="qr">${qrSVG(url)}</div>
+       <div class="qrside"><b>📱 Escanead el QR</b> con el móvil de cada pareja y poned vuestro nombre.<br>¿Sin cámara? Entrad en la web, pulsad «Soy una pareja» y usad el código:
+       <div class="code">${G.code}</div><div class="url">${esc(url)}</div></div></div>
+     <div class="lob-teams">${[...Array(MAXT).keys()].map(i=>G.lobby[i]?`<div class="lt on">📱 ${esc(G.lobby[i].name)}</div>`:`<div class="lt">Esperando pareja ${i+1}…</div>`).join("")}</div>
+     <button class="big" data-act="start" ${G.lobby.length?"":"disabled"}>Empezar partida</button>
+     <p class="hint">Hasta ${MAXT} parejas. Las que entren primero juegan.</p></div>`;
+  }
+  return `<div class="lobby"><div class="brand big">EL MILLÓN</div>
+    <p style="font-size:18px">Modo un solo dispositivo: cada pareja juega en su turno arrastrando los fajos en esta pantalla.</p>
+    <div class="chips">Parejas: ${Array.from({length:MAXT},(_,i)=>i+1).map(n=>`<button class="chip ${G.nLocal===n?"on":""}" data-act="nteams" data-v="${n}">${n}</button>`).join("")}</div>
+    <div class="lob-teams">${G.localNames.slice(0,G.nLocal).map((n,i)=>`<div class="lt on"><input data-in="tn${i}" maxlength="22" value="${esc(n)}"></div>`).join("")}</div>
+    <button class="big" data-act="start">Empezar partida</button>
+    <button class="link" data-act="home">← Volver</button></div>`;
+}
+function board(){
+  const s=pub(), cur=s.teams.find(t=>t.id===s.turn);
+  const inter=G.mode==="local"&&G.ph==="q"&&!G.lock;
+  const top=`<div class="top"><div class="brand">EL MILLÓN</div><div class="qn">${s.ph==="end"?"Fin de la partida":`Pregunta ${s.qn+1} de 8 · ${LV[s.qn]} respuestas${s.qn===7?" · ¡Todo o nada!":""}`}</div>${(s.ph==="q"||s.ph==="cat")?timerHTML(s.left,s.ph==="q"?TQ:TC):""}</div>`;
+  const score=`<div class="score">${s.teams.map(t=>`<div class="tm ${t.id===s.turn&&s.ph!=="end"?"cur":""} ${t.out?"out":""}"><div class="tn">${esc(t.n)}${G.mode==="online"?`<i class="dot ${G.onl.has(t.id)?"on":""}"></i>`:""}</div><div class="tmm">${t.out?"Eliminada":fmt(t.m)}</div></div>`).join("")}</div>`;
+  let mid="";
+  if(s.ph==="cat"){
+    mid=`<div class="turn" style="margin-top:4vh">Turno de <b>${esc(cur.n)}</b> · elegid tema</div>
+      <div class="cats">${s.cats.map((c,i)=>`<button class="catb" data-act="cat" data-v="${i}">${esc(c)}</button>`).join("")}</div>
+      ${G.mode==="online"?'<p class="hint">La pareja elige desde su móvil (o tocad aquí)</p>':""}`;
+  }else if(s.ph==="q"||s.ph==="rev"){
+    const bank=cur.m-sum(s.alloc);
+    mid=`<div class="turn">Turno de <b>${esc(cur.n)}</b> · ${esc(s.q.c)}${s.q.r?' <span class="real">★ salió en el programa</span>':""}</div>
+      <div class="question">${esc(s.q.t)}</div>
+      <div class="zones z${s.q.o.length}">${zonesHTML(s,inter)}</div>`;
+    if(s.ph==="q") mid+= inter?controls(bank):`<div class="bankro">Sin colocar: <b>${fmt(bank)}</b></div><button class="ghostbtn" data-act="force">Cerrar el tiempo ya</button>`;
+    if(s.ph==="rev"){
+      if(s.res.done) mid+=`<div class="result ${cur.m>0?"good":"bad"}">Correcta: <b>${L[s.res.ok]}</b> · ${cur.m>0?`${esc(cur.n)} sigue con <b>${fmt(cur.m)}</b>`:`${esc(cur.n)} lo ha perdido todo`}</div><button class="big" data-act="next">Continuar ▶</button>`;
+      else mid+=`<div class="result">Abriendo trampillas…${s.res.unp>0?` · ${fmt(s.res.unp)} sin colocar se han perdido`:""}</div>`;
+    }
+  }else if(s.ph==="end"){ mid=endHTML(s,true); }
+  return top+score+mid;
+}
+function phoneView(){
+  const W=h=>`<div class="pwrap">${h}</div>`;
+  if(!P.joined) return `<div class="pwrap join"><div class="brand big">EL MILLÓN</div>
+     <label>Código que sale en la tele<input class="codein" data-in="code" maxlength="4" value="${esc(P.code)}" placeholder="ABCD" autocomplete="off" autocapitalize="characters"></label>
+     <label>Nombre de la pareja<input data-in="name" maxlength="22" value="${esc(P.name)}" placeholder="Ej.: Ana y Luis" autocomplete="off"></label>
+     <button class="big" data-act="join">Entrar</button><button class="link" data-act="home">← Volver</button></div>`;
+  const s=P.s;
+  if(!s) return W(`<div class="wait">Buscando la pantalla principal con el código <b>${esc(P.code)}</b>…<br><small>La tele debe tener abierta la web en «Pantalla principal».</small></div>`);
+  if(s.ph==="lobby"){
+    const inL=s.lobby.some(t=>t.id===P.tid);
+    return W(inL?`<div class="wait">✅ Estáis dentro como <b>${esc(P.name)}</b><br>Esperando a que empiece la partida…</div>`:`<div class="wait">Conectando…<br><small>Si ya hay ${MAXT} parejas, la sala está llena.</small></div>`);
+  }
+  if(s.ph==="end") return W(endHTML(s,false));
+  const me=s.teams.find(t=>t.id===P.tid);
+  if(!me) return W(`<div class="wait">La partida ya ha empezado. ¡Mirad la pantalla principal!</div>`);
+  const mine=s.turn===P.tid, cur=s.teams.find(t=>t.id===s.turn);
+  const head=`<div class="ph-head"><div>${esc(me.n)}</div><div class="money">${me.out?"Eliminados":fmt(me.m)}</div></div>`;
+  if(mine&&s.ph==="cat") return W(head+`<div class="turn" style="margin:14px 0">¡Os toca! Pregunta ${s.qn+1} de 8 · elegid tema</div>${timerHTML(s.left,TC)}<div class="cats">${s.cats.map((c,i)=>`<button class="catb ${P.cat===i?"on":""}" data-act="cat" data-v="${i}">${esc(c)}</button>`).join("")}</div>`);
+  if(mine&&s.ph==="q"&&s.q){
+    const alloc=P.alloc.length===s.q.o.length?P.alloc:Array(s.q.o.length).fill(0);
+    const locked=P.lock||s.lock, ss={...s,alloc};
+    return W(head+`<div class="pq-top">${timerHTML(s.left,TQ)}<div class="question sm">${esc(s.q.t)}</div></div>
+      <div class="zones vert">${zonesHTML(ss,!locked)}</div>
+      ${locked?'<div class="wait">Respuesta confirmada. ¡Mirad la tele!</div>':controls(me.m-sum(alloc))}`);
+  }
+  let b=`<div class="turn" style="margin:12px 0">${mine?"Vuestro turno":`Turno de <b>${esc(cur&&cur.n)}</b>`} · Pregunta ${s.qn+1} de 8</div>`;
+  if(s.q&&(s.ph==="q"||s.ph==="rev")){
+    b+=`<div class="question sm">${esc(s.q.t)}</div><div class="zones vert mini">${zonesHTML(s,false)}</div>`;
+    if(s.ph==="rev"&&s.res.done) b+=`<div class="result ${cur.m>0?"good":"bad"}">Correcta: <b>${L[s.res.ok]}</b> · ${cur.m>0?`quedan <b>${fmt(cur.m)}</b>`:"¡lo han perdido todo!"}</div>`;
+  }else if(s.ph==="cat") b+=`<div class="wait">Están eligiendo tema…</div>`;
+  return W(head+b+`<p class="hint">Mirad la pantalla principal 📺</p>`);
+}
+function render(){
+  const app=$("#app");
+  if(!role){app.className="";app.innerHTML=landing();return;}
+  if(role==="host"){app.className="tv";app.innerHTML=G.ph==="lobby"?hostLobby():board();return;}
+  app.className="phone";app.innerHTML=phoneView();
+}
+
+/* ================= ACCIONES ================= */
+const ACT={
+  tv(){initAudio();if(!sb)return toast("Falta configurar Supabase");hostOnline();},
+  local(){initAudio();newGame("local");role="host";render();},
+  phone(){if(!sb)return toast("Falta configurar Supabase");role="phone";render();},
+  home(){ leaveChannel(); stopTimer(); clearInterval(hb); role=null; G=null; P.joined=false; P.s=null; history.replaceState(null,"",location.pathname); render(); },
+  join(){phoneJoin();},
+  nteams(v){G.nLocal=+v;render();},
+  start(){initAudio();startGame();},
+  cat(v){ if(role==="host")chooseCat(+v); else {P.cat=+v;sendP();render();} },
+  n(v){nmove=v==="all"?"all":+v;render();},
+  lock(){ if(role==="host")lockIn(); else {P.lock=true;sendP();render();} },
+  force(){lockIn();},
+  next(){nextTurn();},
+  again(){backToLobby();}
+};
+document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el||el.disabled)return;const f=ACT[el.dataset.act];if(f)f(el.dataset.v,el);});
+document.addEventListener("input",e=>{
+  const k=e.target.dataset&&e.target.dataset.in; if(!k)return;
+  if(k==="code"){e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,"");P.code=e.target.value;}
+  else if(k==="name")P.name=e.target.value;
+  else if(k.startsWith("tn")&&G)G.localNames[+k.slice(2)]=e.target.value;
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&role==="phone"&&!P.joined)phoneJoin();});
+
+/* Entrada directa desde el QR: ?join=ABCD */
+(function(){
+  const j=new URLSearchParams(location.search).get("join");
+  if(j&&/^[A-Za-z]{4}$/.test(j)){ role="phone"; P.code=j.toUpperCase(); }
+  render();
+  if(role==="phone"){ const n=document.querySelector('[data-in="name"]'); if(n&&!P.name)n.focus(); }
+})();
+
+</script>
+</body>
+</html>
